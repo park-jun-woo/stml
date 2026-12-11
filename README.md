@@ -57,7 +57,7 @@ func Generate(in Input) (map[string][]byte, error) // 상대 경로 → 내용. 
 
 부르는 순서: `ParseDir` → 진단에 check 수준이 없으면(`diagnostic.Generable`) `Check` → 다시 없으면 `react.Generate`.
 
-`react.Input`은 호출자(yongol)가 채운다: 사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css, `Head`. `Head`는 `index.html`의 `<head>`에 넣는 문서 정보다.
+`react.Input`은 호출자(yongol)가 채운다: 사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css, `Head`, `Packages`. `Head`는 `index.html`의 `<head>`에 넣는 문서 정보다. `Packages`(npm 패키지 이름 → 버전 범위)는 컴포넌트 `.tsx`가 쓰는 패키지로, `package.json`의 `dependencies`에 고정 의존성과 함께 이름순으로 들어간다. 생성 앱이 이미 쓰는 패키지(`react`, `vite` 같은 고정 `dependencies`·`devDependencies`)와 같은 이름이나 빈 이름이면 `Generate`가 오류를 낸다.
 
 | 필드 | 태그 |
 |---|---|

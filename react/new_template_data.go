@@ -1,5 +1,5 @@
 //ff:func feature=react type=generator control=sequence
-//ff:what newTemplateData — 입력에서 고정 파일 틀 값을 만든다(제목 기본값, 저장 방식 기본값, refresh op 호출, 공개 op 목록)
+//ff:what newTemplateData — 입력에서 고정 파일 틀 값을 만든다(제목 기본값, 저장 방식 기본값, refresh op 호출, 공개 op 목록, 고정 의존성 + Packages)
 package react
 
 import "fmt"
@@ -20,6 +20,11 @@ func newTemplateData(in *Input) (templateData, error) {
 		RoleField:    in.Auth.RoleField,
 		PublicOps:    publicOps(in.Ops),
 	}
+	deps, dev, err := packageDependencies(in)
+	if err != nil {
+		return data, err
+	}
+	data.Dependencies, data.DevDependencies = deps, dev
 	if in.Head.Title != "" {
 		data.Title = in.Head.Title
 	}

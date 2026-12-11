@@ -1,5 +1,5 @@
 //ff:type feature=react type=model
-//ff:what Input — React 생성 입력(사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css, index.html head)
+//ff:what Input — React 생성 입력(사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css, index.html head, 컴포넌트가 쓰는 npm 패키지)
 package react
 
 import "github.com/park-jun-woo/stml"
@@ -14,4 +14,8 @@ type Input struct {
 	Auth    Auth
 	Style   []byte // the shared style.css; nil when the project has none
 	Head    Head   // what index.html says in <head> beyond the title
+	// Packages are the npm packages the component .tsx files import:
+	// name -> version range, merged into package.json dependencies in
+	// name order. A name the generated app already depends on is an error.
+	Packages map[string]string
 }
