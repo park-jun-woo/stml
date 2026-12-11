@@ -92,6 +92,7 @@ func TestGenerateKeyLines(t *testing.T) {
 		"src/stml/runtime.ts": {
 			`const REFRESH_CALL = { method: "POST", path: "/api/refresh" } as RefreshCall | null;`,
 			`const STORE = "localStorage" as string;`,
+			`export function slotOf<D, T>(source: Source<D>, pick: (data: D) => T | undefined, waiting = false): Slot<T> {`,
 		},
 		"src/api/client.ts": {
 			`"POST /api/login",`,

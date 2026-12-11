@@ -83,9 +83,11 @@ type Source<D> = { data: D | undefined; error: unknown; isPending: boolean; fetc
  * A query or mutation result as a Slot. A query is pending only while it has no
  * data and is fetching (TanStack v5 isPending is also true for a disabled
  * query, which is not loading); waiting is true while one of its inputs is
- * pending. A mutation is pending while it runs.
+ * pending. A mutation is pending while it runs. pick may return undefined (an
+ * optional response field); Slot.data already carries that, so T is the
+ * field's type without undefined and matches the contract's Slot<T>.
  */
-export function slotOf<D, T>(source: Source<D>, pick: (data: D) => T, waiting = false): Slot<T> {
+export function slotOf<D, T>(source: Source<D>, pick: (data: D) => T | undefined, waiting = false): Slot<T> {
   const running = source.fetchStatus === undefined ? source.isPending : source.isPending && source.fetchStatus !== 'idle';
   return {
     data: source.data === undefined ? undefined : pick(source.data),
