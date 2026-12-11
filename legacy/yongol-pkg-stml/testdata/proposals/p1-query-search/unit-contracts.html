@@ -1,0 +1,29 @@
+<!-- 근거: 02-decisions-gozhip.md:192 (D24 contracts?unit_id&sort=start_date desc), 원본 gozhip/legacy/frontend/admin/src/pages/units/UnitContractsPage.tsx:18-38 -->
+<!-- 원본은 정렬을 코드에 고정(sort=start_date desc)하고 최신 계약을 자동 선택했다. 자동 선택(목록+상세 한 화면)은 표현하지 않는다(02:192, B.5 모호). -->
+<main data-route="/buildings/:BuildingID/units/:UnitID/contracts" data-access="auth">
+  <nav>
+    <a data-link="building-dashboard" data-link-params="route.BuildingID">건물 대시보드</a>
+  </nav>
+  <h1>세대 계약</h1>
+  <section data-fetch="ListContracts" data-param-unit_id="route.UnitID" data-param-sort="query.sort" data-default-sort="start_date desc">
+    <p data-state="contracts.empty">이 세대에는 계약이 없습니다</p>
+    <table>
+      <thead>
+        <tr>
+          <th data-sort-key="start_date">시작일</th>
+          <th data-sort-key="end_date">종료일</th>
+          <th>상태</th>
+          <th>임차인</th>
+        </tr>
+      </thead>
+      <tbody data-each="contracts">
+        <tr>
+          <td><time data-bind="start_date" data-format="date"></time></td>
+          <td><time data-bind="end_date" data-format="date"></time></td>
+          <td><span data-bind="status" data-format="label"></span></td>
+          <td data-bind="tenant_name"></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>

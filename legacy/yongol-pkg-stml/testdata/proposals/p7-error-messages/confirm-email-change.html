@@ -1,0 +1,14 @@
+<!-- 근거: 03-decisions-nisabit.md:85-89 (/confirm-email-change: 열면 즉시 호출, 완료 시 응답 email 표시, 409·400/404 문구, 다음 버튼 분기, 재요청 방지), 03-decisions-nisabit.md:32 (토큰을 주소창에서 지움), 원본 nisabit/web/src/pages/ConfirmEmailChangePage.tsx:20-27,50-125 -->
+<!-- P7: 409(그사이 다른 계정이 사용)와 400·404(만료·사용됨)는 다른 문구. 그 밖은 전역 문구표. -->
+<!-- 오탐 후보: 성공 문구 안에 응답 필드(새 주소 email, 03:86)를 보이려면 data-bind를 쓰는데, data-action 응답은 data-bind의 원천이 아니라 STV-006(data-fetch 없음)이 난다. 변경 op 응답을 성공 문구에 보이는 어휘가 필요하다. -->
+<main data-route="/confirm-email-change" data-access="public">
+  <h1>이메일 주소 바꾸기</h1>
+  <p data-state="!query.token">링크에 확인 정보가 없습니다. 메일에 있는 링크를 다시 눌러 주세요.</p>
+  <section data-action="ConfirmEmailChange" data-trigger="load" data-param-token="query.token" data-strip-query="token">
+    <output data-on-success>이메일 주소를 바꿨습니다. 새 주소: <span data-bind="email"></span>. 이제 새 주소로 로그인하세요. 옛 주소로는 바뀌었다는 알림을 보냈습니다.</output>
+    <p data-on-error="409">이 주소는 그사이 다른 계정에서 쓰게 되어 바꾸지 못했습니다. 지금 이메일 주소는 그대로입니다.</p>
+    <p data-on-error="400 404">확인 링크가 만료되었거나 이미 사용되었습니다. 로그인한 뒤 내 계정의 개인 정보에서 이메일 바꾸기를 다시 해 주세요.</p>
+    <p data-on-error></p>
+  </section>
+  <a data-state="!me.ID" data-link="login">로그인하기</a>
+</main>

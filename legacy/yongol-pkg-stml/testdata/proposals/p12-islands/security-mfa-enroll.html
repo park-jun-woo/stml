@@ -1,0 +1,16 @@
+<!-- 근거: 03-decisions-nisabit.md:123-125 (QR/키 패널, otpauth_uri를 QR로, 비밀 키 4자씩 띄어 표시+복사, 등록 확인 오류 문구), 원본 nisabit/web/src/pages/me/TotpEnrollPanel.tsx:14-17,43-70,85-98, components/QrCode.tsx:4-11, components/CopyButton.tsx:7-34 -->
+<!-- P12: QR 그리기(qrcode)와 클립보드 복사는 아일랜드. 넘어온 값(carry.*)을 props로 준다. -->
+<!-- 표현 못 함: 넘어온 비밀 키를 글자로 보이기(data-bind)는 carry가 data-bind 원천이 아니라 아일랜드 안에서만 보인다. 4자씩 띄기도 형식 집합에 없다. -->
+<main data-route="/me/security/mfa" data-access="auth">
+  <h1>2단계 인증 켜기</h1>
+  <figure data-component="QrCode" data-props="value <- carry.otpauth_uri" data-reason="otpauth URI를 QR 코드(SVG)로 그린다"></figure>
+  <p>QR 코드를 찍을 수 없으면 이 키를 인증 앱에 직접 넣으세요.</p>
+  <button data-component="CopyButton" data-props="text <- carry.secret, grouped <- 4" data-reason="클립보드 복사와 2.5초 결과 라벨">비밀 키 복사</button>
+  <form data-action="ConfirmTotpEnrollment" data-redirect="security-backup-codes" data-carry="backup_codes" data-invalidates="GetMfaStatus GetMe">
+    <label>인증 앱의 6자리 코드 <input data-field="code" autocomplete="one-time-code"></label>
+    <p data-on-error="400" data-error-field="code">코드가 맞지 않습니다. 15분이 지났으면 처음부터 다시 켜 주세요.</p>
+    <p data-on-error="404">등록 시간이 지났습니다. 처음부터 다시 켜 주세요.</p>
+    <p data-on-error="409">이미 켜져 있습니다.</p>
+    <button type="submit">확인</button>
+  </form>
+</main>

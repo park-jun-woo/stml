@@ -1,0 +1,16 @@
+<!-- 근거: 03-decisions-nisabit.md:60-67 (/signup API·매핑·자동 로그인·이동·409/400 문구·도움말), 03-decisions-nisabit.md:25-26 (전역 상태코드 문구표, 429 Retry-After), 원본 nisabit/web/src/pages/SignupPage.tsx:23-27,35-66,96,104 -->
+<!-- P7: 409는 이메일 칸 문구 + 로그인·재설정 링크, 400은 형식·길이 안내, 나머지는 전역 문구표(빈 data-on-error). 문구는 상태별로 하나. -->
+<!-- 표현 못 함: 가입 201 뒤 같은 자격으로 Login 자동 호출(03:63)은 op 두 개를 잇는 다단계라 어휘가 없다(P14 보류). 실패 시 로그인 화면의 안내(signedUp)·이메일 기본값 넘기기(03:64)는 "이동에 딸린 안내"와 "carry → 입력 기본값" 어휘가 없다. -->
+<main data-route="/signup" data-access="guest">
+  <h1>계정 만들기</h1>
+  <form data-action="Signup" data-redirect="login">
+    <label>이메일 <input type="email" data-field="email" autocomplete="email"></label>
+    <label>비밀번호 <input type="password" data-field="password" autocomplete="new-password"> <small>8자 이상 72자 이하</small></label>
+    <label>이름 <input data-field="display_name" autocomplete="name"> <small>나중에 바꿀 수 있습니다</small></label>
+    <p data-on-error="409" data-error-field="email">이미 가입된 이메일입니다. <a data-link="login">로그인</a>하거나 <a data-link="forgot-password">비밀번호를 재설정</a>하세요.</p>
+    <p data-on-error="400">입력한 내용을 처리하지 못했습니다. 이메일 형식과 비밀번호 길이(8자 이상 72자 이하)를 확인해 주세요.</p>
+    <p data-on-error></p>
+    <button type="submit">계정 만들기</button>
+  </form>
+  <p>이미 계정이 있나요? <a data-link="login">로그인</a></p>
+</main>

@@ -1,0 +1,12 @@
+<!-- 근거: 02-decisions-gozhip.md:86-89 (TwoFASetup 진입 시 POST /2fa/setup, QR·수동 키, 다단계, pending token으로 호출), 02-decisions-gozhip.md:203 (B.4 #1 모든 계정 2FA 필수), 원본 gozhip/legacy/frontend/admin/src/pages/auth/TwoFASetupPage.tsx:15,40-117, App.tsx:87 -->
+<!-- P9: pending:mfa 블록(sitemap.html)의 페이지. 두 op 모두 대기 토큰으로 부른다(용도별 security scheme과 교차 검사). -->
+<!-- 표현 못 함: 진입 시 호출(SetupTOTP, data-trigger="load")의 응답(QR URI·수동 키)을 화면에 보일 수 없다. data-bind는 data-fetch 응답만 원천이고 data-carry는 페이지 이동에만 붙는다. 여기서는 진입 호출을 선언하지 않는다. -->
+<main data-route="/2fa/setup">
+  <h1>2단계 인증 설정</h1>
+  <form data-action="VerifyTOTPSetup" data-capture="access_token -> auth.token" data-redirect="dashboard">
+    <label>인증 앱의 6자리 코드 <input data-field="code" autocomplete="one-time-code"></label>
+    <p data-on-error>인증 코드가 올바르지 않습니다</p>
+    <button type="submit">확인</button>
+  </form>
+  <a data-link="login">로그인으로 돌아가기</a>
+</main>

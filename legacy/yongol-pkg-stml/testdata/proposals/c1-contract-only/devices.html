@@ -1,0 +1,28 @@
+<!-- 근거: 03-decisions-nisabit.md:4 (프런트는 손 React, frontend: enabled: false), 03-decisions-nisabit.md:139-149 (/me/devices API·표시·행동·오류), 2026-12-04-stml-gap-analysis.md:448,454-455 (C1·C7·C8), 원본 nisabit/web/src/pages/me/DevicesPage.tsx:33-35,49-97,138-182 -->
+<!-- 계약 전용(data-contract): 화면은 손 React(DevicesPage)로 남기고, 쓰는 op·인자·표시 필드·결과만 선언한다. 글자는 쓰지 않는다(STV-026). -->
+<!-- 표현 못 함: "이 기기에서 로그아웃"(03:144)은 Logout{refresh_token}인데, 페이지에서 refresh 토큰(auth.refresh)을 본문 원천으로 쓸 어휘가 없다. data-logout은 레이아웃에만 있다. -->
+<!-- 표현 못 함: "지금 이 기기"(item.id = current_session_id, 03:140-141)는 응답 값끼리 비교라 조건식으로 못 쓴다(값 자리는 리터럴만). 응답 필드(is_current)로 내려야 한다. -->
+<main data-route="/me/devices" data-access="auth" data-contract="DevicesPage">
+  <section data-fetch="ListMySessions">
+    <p data-state="ListMySessions.notfound"></p>
+    <p data-state="items.empty"></p>
+    <ul data-each="items">
+      <li>
+        <span data-bind="browser"></span>
+        <span data-bind="os"></span>
+        <span data-bind="device_type" data-format="label"></span>
+        <span data-bind="last_ip"></span>
+        <span data-bind="auth_method" data-format="label"></span>
+        <time data-bind="created_at" data-format="datetime"></time>
+        <time data-bind="last_seen_at" data-format="datetime"></time>
+        <form data-action="RevokeMySession" data-param-id="item.id" data-reauth data-invalidates="ListMySessions">
+          <output data-on-error="404" data-treat-as="success"></output>
+          <output data-on-error></output>
+        </form>
+      </li>
+    </ul>
+  </section>
+  <form data-action="RevokeOtherSessions" data-reauth data-invalidates="ListMySessions">
+    <output data-on-error></output>
+  </form>
+</main>

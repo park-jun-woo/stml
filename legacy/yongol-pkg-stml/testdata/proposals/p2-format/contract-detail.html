@@ -1,0 +1,48 @@
+<!-- 근거: 02-decisions-gozhip.md:180-181 (만료 30일 이하 빨강·0 이하 "만료됨", 주민번호 가리지 않음), 02-decisions-gozhip.md:71 (통화·yyyy.MM.dd·전화·신분증 형식), 02-decisions-gozhip.md:216 (B.4 #14 주민번호 비가림 = 개인정보 정책), 원본 gozhip/legacy/frontend/admin/src/components/contract/ContractDetailContent.tsx:280-340,360-400, pages/contracts/ContractDetailPage.tsx:54-66 -->
+<!-- P2: 금액 money(원), 날짜 date, 전화 phone, 주민번호 mask.rrn(원본은 가리지 않았다 — 제안은 OpenAPI x-sensitive와 맞대 mask.*를 강제). 만료까지 일수는 응답 필드(days_until_expiry). -->
+<main data-route="/contracts/:ContractID" data-access="auth">
+  <section data-fetch="GetContract" data-param-contract-id="route.ContractID">
+    <h2>계약 조건</h2>
+    <dl>
+      <dt>상태</dt>
+      <dd data-bind="status" data-format="label"></dd>
+      <dt>보증금</dt>
+      <dd data-bind="deposit" data-format="money"></dd>
+      <dt>월세</dt>
+      <dd data-bind="monthly_rent" data-format="money"></dd>
+      <dt>계약 기간</dt>
+      <dd><time data-bind="start_date" data-format="date"></time> ~ <time data-bind="end_date" data-format="date"></time></dd>
+      <dt>퇴거일</dt>
+      <dd><time data-bind="vacate_date" data-format="date"></time></dd>
+      <dt>만료까지</dt>
+      <dd>
+        <span data-state="days_until_expiry > 30"><span data-bind="days_until_expiry"></span>일</span>
+        <strong data-state="days_until_expiry > 0 && days_until_expiry <= 30" class="expiry-warning"><span data-bind="days_until_expiry"></span>일</strong>
+        <strong data-state="days_until_expiry <= 0" class="expiry-warning">만료됨</strong>
+      </dd>
+      <dt>납부일</dt>
+      <dd>매월 <span data-bind="payment_day"></span>일</dd>
+      <dt>관리비</dt>
+      <dd><span data-bind="maintenance_fee" data-format="money"></span>/월</dd>
+      <dt>주차비</dt>
+      <dd><span data-bind="parking_fee" data-format="money"></span>/월</dd>
+    </dl>
+    <h2>임차인</h2>
+    <ul data-each="tenants">
+      <li>
+        <dl>
+          <dt>이름</dt>
+          <dd data-bind="name"></dd>
+          <dt>연락처</dt>
+          <dd data-bind="phone" data-format="phone"></dd>
+          <dt>이메일</dt>
+          <dd data-bind="email"></dd>
+          <dt>신분증 유형</dt>
+          <dd data-bind="id_type" data-format="label"></dd>
+          <dt>신분증 번호</dt>
+          <dd data-bind="ssn" data-format="mask.rrn"></dd>
+        </dl>
+      </li>
+    </ul>
+  </section>
+</main>

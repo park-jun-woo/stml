@@ -1,0 +1,9 @@
+<!-- 근거: 02-decisions-gozhip.md:145 (생성 뒤 /buildings/:new/info), 02-decisions-gozhip.md:146 (BuildingDetail), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingDetailPage.tsx:60-153 -->
+<!-- building-create의 이동 대상. -->
+<main data-route="/buildings/:BuildingID/info" data-access="auth">
+  <section data-fetch="GetBuilding" data-param-building-id="route.BuildingID">
+    <h1 data-bind="name"></h1>
+    <p data-bind="road_address"></p>
+  </section>
+  <a data-link="building-documents" data-link-params="route.BuildingID">문서</a>
+</main>

@@ -1,0 +1,20 @@
+required:
+  feature:
+    stml: "STML 화면 SSOT 모델·위치 보존 파서(페이지·레이아웃·사이트맵, data-in·data-out 블록)·단독 검사(STV-*·STL-*)"
+    contract: "컴포넌트 계약(components/<name>.yaml) 파서·스키마 검사(STP-015·016)와 계약 대조 검사(STV-025·052~055, STL-014)"
+    react: "React 생성기(Vite + React + TypeScript 프로젝트, react.Generate)"
+    diagnostic: "진단 형식(위치·수준·코드·문구, 정렬·생성 가능 판정)과 codes.yaml 읽기·상수 생성(yongol pkg/diagnostic 사본)"
+  type:
+    command: "패키지 진입 함수(공개 API의 주 동작)"
+    rule: "검증 규칙"
+    parser: "파서"
+    generator: "코드 생성기"
+    model: "데이터 모델/타입"
+    accessor: "getter/setter/인터페이스 메서드"
+    util: "유틸리티 함수"
+    test: "테스트 함수"
+    test-helper: "테스트 헬퍼 함수"
+    helper: "보조 함수"
+
+optional:
+  topic: {}

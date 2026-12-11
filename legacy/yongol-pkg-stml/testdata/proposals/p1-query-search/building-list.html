@@ -1,0 +1,43 @@
+<!-- 근거: 02-decisions-gozhip.md:138 (D16 검색·유형 필터·최신/이름순+방향), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingListPage.tsx:15-20,36-70,72-110 -->
+<!-- 원본은 검색어·유형·정렬을 컴포넌트 상태(useState)에 두고 useBuildings 인자로 넘겼다. 새 어휘에서는 URL 쿼리(query.*)에 싣는다. -->
+<main data-route="/buildings" data-access="auth">
+  <header>
+    <h1>건물 관리</h1>
+  </header>
+  <search data-for="ListBuildings">
+    <label>검색 <input type="search" data-param="search" placeholder="건물명, 주소 검색"></label>
+    <label>유형
+      <select data-param="building_type">
+        <option value="">전체 유형</option>
+      </select>
+    </label>
+    <label>정렬
+      <select data-param="sort">
+        <option value="">최신순</option>
+        <option value="name">이름순</option>
+      </select>
+    </label>
+    <label>방향
+      <select data-param="sort_order">
+        <option value="asc">오름차순</option>
+        <option value="desc">내림차순</option>
+      </select>
+    </label>
+  </search>
+  <section data-fetch="ListBuildings" data-param-search="query.search" data-param-building_type="query.building_type" data-param-sort="query.sort" data-param-sort_order="query.sort_order">
+    <p data-state="ListBuildings.loading">불러오는 중</p>
+    <p data-state="buildings.empty">등록된 건물이 없습니다</p>
+    <ul data-each="buildings">
+      <li>
+        <a data-link="building-dashboard" data-link-params="item.id -> BuildingID">
+          <h3 data-bind="name"></h3>
+          <span data-bind="building_type" data-format="label"></span>
+        </a>
+        <p data-bind="road_address"></p>
+        <p>세대수 <strong data-bind="total_units"></strong></p>
+        <p data-state="item.vacant_units > 0">공실 <span data-bind="vacant_units"></span></p>
+        <p data-state="item.total_deposit > 0">보증금 <span data-bind="total_deposit" data-format="money.eok"></span></p>
+      </li>
+    </ul>
+  </section>
+</main>

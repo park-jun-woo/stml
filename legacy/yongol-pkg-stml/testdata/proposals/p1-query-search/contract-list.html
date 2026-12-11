@@ -1,0 +1,44 @@
+<!-- 근거: 02-decisions-gozhip.md:166-168 (D16 서버 검색·상태, 건물 필터, 정렬 상태 유지), 원본 gozhip/legacy/frontend/admin/src/pages/contracts/ContractListPage.tsx:31-80,94-140 -->
+<!-- 원본: 정렬·방향·건물 선택을 쿠키에 1년 저장(:20-55), 건물 필터는 이름 문자열로 클라이언트에서 거름(:73-80). -->
+<!-- 새 어휘: 목록 상태는 URL 쿼리. 기본 정렬 payment_day asc(원본 쿠키 기본값)는 data-default-sort. 건물 필터는 서버 인자 building_id로 옮긴다. -->
+<!-- 표현 못 함: 건물 필터 select의 선택지(ListBuildings 응답)는 <search> 안에서 선언할 수 없다(data-options는 <select data-field>만). -->
+<main data-route="/contracts" data-access="auth">
+  <h1>계약 관리</h1>
+  <search data-for="ListContracts">
+    <label>검색 <input type="search" data-param="search" placeholder="건물명, 임차인 검색"></label>
+    <label>상태
+      <select data-param="status">
+        <option value="">전체 상태</option>
+      </select>
+    </label>
+    <label>건물 <select data-param="building_id" multiple></select></label>
+  </search>
+  <section data-fetch="ListContracts" data-param-search="query.search" data-param-status="query.status" data-param-building_id="query.building_id" data-param-sort="query.sort" data-default-sort="payment_day asc">
+    <p data-state="contracts.empty && query.building_id">선택한 건물에 해당하는 계약이 없습니다</p>
+    <p data-state="contracts.empty && !query.building_id">등록된 계약이 없습니다</p>
+    <table>
+      <thead>
+        <tr>
+          <th>건물</th>
+          <th data-sort-key="unit_number">호실</th>
+          <th>상태</th>
+          <th data-sort-key="tenant_name">임차인</th>
+          <th data-sort-key="payment_day">납부일</th>
+          <th>보증금/월세/관리비/주차비(만원)</th>
+          <th>계약기간</th>
+        </tr>
+      </thead>
+      <tbody data-each="contracts">
+        <tr>
+          <td data-bind="building_name"></td>
+          <td data-bind="unit_number"></td>
+          <td><span data-bind="status" data-format="label"></span> <span data-state="item.is_registered_rental">등록임대</span></td>
+          <td><span data-bind="tenant_name"></span> <span data-bind="tenant_phone" data-format="phone"></span></td>
+          <td data-bind="payment_day"></td>
+          <td><span data-bind="deposit" data-format="money.manwon"></span>/<span data-bind="monthly_rent" data-format="money.manwon"></span>/<span data-bind="maintenance_fee" data-format="money.manwon"></span>/<span data-bind="parking_fee" data-format="money.manwon"></span></td>
+          <td><time data-bind="start_date" data-format="date"></time> - <time data-bind="end_date" data-format="date"></time></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>

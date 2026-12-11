@@ -1,0 +1,29 @@
+<!-- 근거: 02-decisions-gozhip.md:146 (BuildingDetail 값 있는 필드만, 지하층>0), 02-decisions-gozhip.md:71 (㎡→평), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingDetailPage.tsx:60-153, lib/format.ts:87 (sqmToPyeong) -->
+<!-- P2: 면적은 ㎡ 원값과 area.pyeong을 함께, 취득일·임대의무개시일 date, 라벨 열거(registry_type, rental_housing_type) label. -->
+<main data-route="/buildings/:BuildingID/info" data-access="auth">
+  <section data-fetch="GetBuilding" data-param-building-id="route.BuildingID">
+    <h1 data-bind="name"></h1>
+    <dl>
+      <dt data-state="built_year">준공연도</dt>
+      <dd data-state="built_year"><span data-bind="built_year"></span>년</dd>
+      <dt data-state="total_floors">지상 층수</dt>
+      <dd data-state="total_floors"><span data-bind="total_floors"></span>층</dd>
+      <dt data-state="basement_floors > 0">지하 층수</dt>
+      <dd data-state="basement_floors > 0"><span data-bind="basement_floors"></span>층</dd>
+      <dt>엘리베이터</dt>
+      <dd><span data-state="has_elevator">있음</span><span data-state="!has_elevator">없음</span></dd>
+      <dt data-state="registry_type">등기 유형</dt>
+      <dd data-state="registry_type" data-bind="registry_type" data-format="label"></dd>
+      <dt data-state="land_area_sqm">대지면적</dt>
+      <dd data-state="land_area_sqm"><span data-bind="land_area_sqm"></span>m² (<span data-bind="land_area_sqm" data-format="area.pyeong"></span>)</dd>
+      <dt data-state="total_area_sqm">연면적</dt>
+      <dd data-state="total_area_sqm"><span data-bind="total_area_sqm"></span>m² (<span data-bind="total_area_sqm" data-format="area.pyeong"></span>)</dd>
+      <dt data-state="acquisition_date">취득일</dt>
+      <dd data-state="acquisition_date"><time data-bind="acquisition_date" data-format="date"></time></dd>
+      <dt data-state="rental_housing_type">임대주택 유형</dt>
+      <dd data-state="rental_housing_type" data-bind="rental_housing_type" data-format="label"></dd>
+      <dt data-state="rental_obligation_start_date">임대의무개시일</dt>
+      <dd data-state="rental_obligation_start_date"><time data-bind="rental_obligation_start_date" data-format="date"></time></dd>
+    </dl>
+  </section>
+</main>

@@ -1,0 +1,25 @@
+<!-- 근거: 02-decisions-gozhip.md:58 (가드 3종: ProtectedRoute·PublicRoute·PendingRoute), 03-decisions-nisabit.md:12 (GuestOnly·RequireAuth·공개 메일 링크), 2026-12-04-stml-gap-analysis.md:337-349 (P9: 사이트맵 nav에 data-access, 하위가 물려받음), 원본 gozhip/legacy/frontend/admin/src/App.tsx:56-72,80-88, nisabit/web/src/App.tsx:16,21-43 -->
+<!-- P9: 접근은 블록마다 한 번. guest(로그인되면 보냄), pending:mfa(2FA 대기 토큰만), auth. 페이지는 data-access를 다시 쓰지 않고 물려받는다. -->
+<nav data-sitemap data-layout="app" data-entry data-access="guest">
+  <ul>
+    <li data-page="login">로그인</li>
+  </ul>
+</nav>
+<nav data-sitemap data-layout="app" data-access="pending:mfa">
+  <ul>
+    <li data-page="two-fa-setup" data-menu="false">2단계 인증 설정</li>
+    <li data-page="two-fa-verify" data-menu="false">2단계 인증</li>
+  </ul>
+</nav>
+<nav data-sitemap data-layout="app" data-access="auth">
+  <ul>
+    <li data-page="dashboard" data-index>대시보드</li>
+    <li data-page="building-info" data-menu="false">건물 정보</li>
+    <li>내 계정
+      <ul>
+        <li data-page="devices">기기</li>
+        <li data-page="data">데이터와 계정</li>
+      </ul>
+    </li>
+  </ul>
+</nav>

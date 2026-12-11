@@ -1,0 +1,24 @@
+<!-- 근거: 03-decisions-nisabit.md:162-166 (/me/data 탈퇴: 결과 목록 → 계정 이메일 그대로 입력 → 재인증(danger), DeleteMe+reauth_token, 404/409도 탈퇴로, 탈퇴 뒤 /login 안내), 03-decisions-nisabit.md:95-100 (민감 작업 7종은 재인증 대화상자 경유), 2026-12-04-stml-gap-analysis.md:321-335 (P8 예), 원본 nisabit/web/src/pages/me/WithdrawSection.tsx:13-125, reauthContext.ts:4-24 -->
+<!-- P8: 이메일 입력 확인은 <dialog data-confirm="type-match" data-match="me.Email">, 재인증은 data-reauth(본문 reauth_token). 404·409는 성공처럼. -->
+<!-- 표현 못 함: 탈퇴 뒤 세션 끝내기(endSession('withdrawn'))와 로그인 화면의 안내 "탈퇴가 끝났습니다"(03:164-165)는 action 성공에 딸린 로그아웃·이동 안내 어휘가 없다. 대소문자 무시 비교(03:162)는 생성기 몫으로 둘지 결정 필요. -->
+<main data-route="/me/data">
+  <h1>데이터와 계정</h1>
+  <section>
+    <h2>탈퇴</h2>
+    <p>탈퇴하면 이 계정으로 더 이상 로그인할 수 없고 모든 기기에서 로그아웃됩니다. 탈퇴는 되돌릴 수 없습니다.</p>
+    <form data-action="DeleteMe" data-reauth data-redirect="login">
+      <dialog data-confirm="type-match" data-match="me.Email">
+        <h3>정말 탈퇴할까요?</h3>
+        <ul>
+          <li>이 계정으로 더 이상 로그인할 수 없습니다.</li>
+          <li>지금 쓰는 브라우저를 포함해 모든 기기에서 로그아웃되고, 2단계 인증 정보도 지워집니다.</li>
+          <li>탈퇴한 뒤에는 되돌릴 수 없습니다.</li>
+        </ul>
+        <label>계정 이메일 주소 입력 <input type="email" data-confirm-input autocomplete="off"></label>
+        <button type="submit">탈퇴하기</button>
+      </dialog>
+      <p data-on-error="404 409" data-treat-as="success"></p>
+      <p data-on-error></p>
+    </form>
+  </section>
+</main>

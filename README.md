@@ -1,147 +1,78 @@
 # STML
 
-> **This project is now managed in the [fullend](https://github.com/park-jun-woo/fullend) repository.**
-> Please use the fullend repository for new issues, PRs, and development.
+STML(SSOT Template Markup Language)은 프런트엔드 화면 배선을 선언하는 SSOT다. HTML 뼈대 요소와 `data-*` 속성으로 페이지·레이아웃·사이트맵을 쓰고, 화면과 OpenAPI op와 React 컴포넌트 사이의 값 흐름을 `ctx` 키로 잇는다. 이 저장소는 STML 문법, 파서, 단독 검사, 진단 코드, React 생성기를 담는다. OpenAPI·style.css·features 교차 검사와 파일 쓰기는 yongol이 한다.
 
-**SSOT Template Markup Language** — a framework-independent declaration of what your frontend pages show and do.
+## 설계
 
-## Why
+- **그리지 않는다.** 페이지·레이아웃에는 뼈대 요소(`main section article aside header footer nav form div search dialog ul li`, 레이아웃의 `<slot data-outlet>`)와 컴포넌트 자리만 둔다. 글자·입력·목록·조건 표시는 사용자가 쓰는 React 컴포넌트(`components/<name>.tsx`)가 한다.
+- **요소는 셋이다.** `data-fetch="Op"`(GET 호출), `data-action="Op"`(비-GET 호출), `data-component="name"`(컴포넌트). 셋 다 `data-in`으로 받고 `data-out`으로 내보낸다.
+- **값은 `ctx`로만 흐른다.** `data-in='{id: ctx["route"]["PostID"]}'`, `data-out='ctx["post"]'`. 블록 문법은 TANGO 입력·출력 블록과 같다. 예약 키는 `route`, `query`, `current-claim`, `carry`, `env`, `session`이다.
+- **컴포넌트는 계약을 갖는다.** `components/<name>.yaml`에 props·required·events를 JSON Schema 부분집합(OpenAPI `$ref` 포함)으로 적는다. 생성기가 이것으로 TypeScript 형을 만든다.
+- **action은 이벤트로 실행된다.** action은 컴포넌트가 쓴 이벤트 키를 정확히 하나 읽고, 그 이벤트가 action을 실행한다.
 
-Frontend code mixes two things: **your decisions** and **framework wiring**.
-
-Your decisions — which API to call, which fields to show, in what order, with what layout and style, under what conditions — are buried inside React hooks, Vue composables, or Svelte load functions. When you switch frameworks, refactor, or ask AI to rewrite, those decisions get re-interpreted, guessed at, or lost.
-
-STML separates them. Your decisions go into plain HTML with `data-*` attributes. Framework wiring is generated or delegated.
-
-```
-┌─────────────────────────────────┐
-│  STML (specs/)                  │  Your decisions. Framework-independent.
-│  what to fetch, show, submit    │  Survives any rewrite.
-├─────────────────────────────────┤
-│  Codegen / LLM                  │  Generates framework wiring.
-│  React, Vue, Svelte, anything   │  Replaceable.
-├─────────────────────────────────┤
-│  Runtime (artifacts/)           │  React TSX, Vue SFC, etc.
-│  hooks, state, rendering        │  Generated. Do not edit.
-└─────────────────────────────────┘
-```
-
-## What Gets Preserved
-
-Everything in STML HTML is a user decision:
-
-- **Which API endpoints** to call (`data-fetch`, `data-action`)
-- **Which fields** to display or collect (`data-bind`, `data-field`)
-- **What order** elements appear (DOM structure)
-- **What it looks like** (Tailwind classes, HTML tags)
-- **What text** users see (headings, placeholders, button labels)
-- **What conditions** control visibility (`data-state`)
-- **What components** handle special UX (`data-component`)
-- **How lists behave** — pagination, sorting, filtering
-
-None of this is React. None of this is Vue. It's what your page does, declared in standard HTML5.
-
-## Example
+문법 전체는 [GRAMMAR.md](GRAMMAR.md)(한국어)에, 진단 코드는 [codes.yaml](codes.yaml)에 있다.
 
 ```html
-<main class="max-w-4xl mx-auto p-6">
-  <h1 class="text-2xl font-bold mb-6">My Reservations</h1>
-
-  <section data-fetch="ListMyReservations" data-paginate data-sort="StartAt:desc" data-filter="Status">
-    <ul data-each="reservations" class="space-y-3">
-      <li class="flex justify-between p-4 border rounded">
-        <span data-bind="RoomID" class="font-semibold"></span>
-        <span data-bind="Status" class="text-sm text-gray-500"></span>
-      </li>
-    </ul>
-    <p data-state="reservations.empty" class="text-gray-400">No reservations</p>
-  </section>
-
-  <div data-action="CreateReservation">
-    <input data-field="RoomID" type="number" placeholder="Room number" />
-    <button type="submit">Reserve</button>
-  </div>
+<main data-route="/posts/:PostID">
+  <article data-fetch="GetPost" data-in='{PostID: ctx["route"]["PostID"]}' data-out='ctx["post"]'></article>
+  <article data-component="post-view" data-in='{post: ctx["post"]}'></article>
+  <form data-component="comment-form" data-out='{submit: ctx["comment"]}'></form>
+  <section data-action="CreateComment" data-in='{PostID: ctx["route"]["PostID"], body: ctx["comment"]}' data-invalidates="GetPost"></section>
 </main>
 ```
 
-This same file can produce:
+## 프런트 폴더
 
-| Target | How |
+| 경로 | 내용 |
 |---|---|
-| React TSX | `stml gen` (built-in deterministic codegen) |
-| Vue SFC | Give STML + OpenAPI to LLM: "implement in Vue" |
-| Svelte | Give STML + OpenAPI to LLM: "implement in Svelte" |
-| Flutter | Give STML + OpenAPI to LLM: "implement in Flutter" |
+| `*.html` | 페이지. 파일 이름 = 페이지 이름 |
+| `layouts/*.html` | 레이아웃 |
+| `sitemap.html` | 사이트맵(메뉴, 접근·레이아웃 상속, 첫 화면). 없어도 된다 |
+| `components/<name>.yaml` | 컴포넌트 계약 |
+| `components/<name>.tsx` | 컴포넌트 구현(사람이 쓴다, 생성 프로젝트로 그대로 복사) |
 
-Your decisions are preserved. Only the framework wiring changes.
+## 패키지
 
-## Validation
+모듈 `github.com/park-jun-woo/stml`.
 
-The built-in validator cross-checks STML against OpenAPI — before any code is generated or written:
-
-- Does the operationId exist? Is the HTTP method correct?
-- Do request fields, response fields, and parameters match the schema?
-- Are sort/filter/include columns within the allowed lists?
-- Do referenced components exist?
-
-This catches frontend-API mismatches at CI time, not at runtime.
-
-```bash
-stml validate specs/my-project    # 11 symbolic checks against OpenAPI
-```
-
-## Built-in Codegen (React PoC)
-
-The Go CLI includes deterministic React codegen as a proof of concept:
-
-```bash
-stml gen specs/my-project artifacts/my-project/frontend
-```
-
-Generates React TSX with useQuery, useMutation, useForm, useState, pagination controls, sort toggles, and filter inputs. All Tailwind classes, tags, and text preserved from the source HTML.
-
-This is one possible output. STML is the source of truth, not the generated code.
-
-## data-* Attributes
-
-| Attribute | What it declares |
+| 패키지 | 내용 |
 |---|---|
-| `data-fetch` | This element loads data from a GET endpoint |
-| `data-action` | This element submits data to a POST/PUT/DELETE endpoint |
-| `data-field` | This input collects a request body field |
-| `data-bind` | This element displays a response field |
-| `data-param-*` | This operation needs a path/query parameter |
-| `data-each` | This container repeats over an array field |
-| `data-state` | This element shows conditionally |
-| `data-component` | This element delegates to a custom component |
-| `data-paginate` | This list is paginated |
-| `data-sort` | This list is sortable (default column and direction) |
-| `data-filter` | This list is filterable (which columns) |
+| `stml`(뿌리) | 모델(`Site`, `Page`, `Layout`, `Element`, `Block`, `Contract`, `Schema`, `Sitemap` …), 파서, 컴포넌트 계약, 단독 검사, 진단 코드(`codes.yaml`, `codes_gen.go`), `GRAMMAR.md` |
+| `diagnostic` | 진단 형식(`Diagnostic`, `Pos`, `Level`, `Phase`, `CodeInfo`)과 codes.yaml 읽기·상수 생성. yongol `pkg/diagnostic`의 사본(yongol이 stml을 import하므로 거꾸로 import할 수 없다) |
+| `react` | React 생성기. Vite + React 19 + TypeScript 프로젝트(react-router, TanStack Query, openapi-fetch) |
 
-## Project Structure
+## 공개 API
 
-```
-specs/<project>/
-  api/openapi.yaml              # API contract
-  frontend/*.html               # STML declarations (your decisions)
-  frontend/*.custom.ts          # Frontend calculations (optional)
-  frontend/components/*.tsx     # Custom component specs
+```go
+// stml
+func ParseDir(dir string) (*Site, []diagnostic.Diagnostic) // 프런트 폴더 하나를 읽는다(STP-* 진단)
+func Check(site *Site) []diagnostic.Diagnostic             // 단독 검사(STV-* check, STL-* lint)
+var Grammar string                                         // GRAMMAR.md
+var CodeInfos []diagnostic.CodeInfo                        // codes.yaml(은퇴 코드 포함)
+const CodeRead, CodeSyntax, …                              // 진단 코드 상수(codes_gen.go)
 
-artifacts/<project>/
-  frontend/*.tsx                # Generated output (do not edit)
+// react
+func Generate(in Input) (map[string][]byte, error) // 상대 경로 → 내용. 파일 쓰기는 호출자가 한다
 ```
 
-## Install
+부르는 순서: `ParseDir` → 진단에 check 수준이 없으면(`diagnostic.Generable`) `Check` → 다시 없으면 `react.Generate`.
 
-```bash
-go install github.com/park-jun-woo/stml/cmd/stml@latest
+진단 코드는 `STP-NNN`(파싱, check), `STV-NNN`(단독 검사, check), `STL-NNN`(lint)이다. 옛 STML에서 뜻이 남은 코드는 번호를 그대로 쓰고, 뜻이 없어진 코드는 `codes.yaml`에 `retired: true`로 남아 번호를 다시 쓰지 않는다.
+
+## 개발
+
+```sh
+GOWORK=off go build ./... && GOWORK=off go vet ./... && GOWORK=off go test ./...
 ```
 
-## Documentation
+- 모든 Go 파일은 filefunc 꼴이다(파일 하나에 func 하나 또는 type 하나, `//ff:func`·`//ff:type`·`//ff:what` 주석). 어휘는 [codebook.yaml](codebook.yaml).
+- `codes_gen.go`는 `diagnostic.GenerateCodes("stml", CodeInfos)`의 결과와 같아야 한다(시험이 확인한다).
+- `codes.yaml`의 예시(bad·good)와 `GRAMMAR.md`의 `ok` 코드 블록은 시험이 실제로 읽고 검사한다.
 
-- [`artifacts/manual-for-ai.md`](artifacts/manual-for-ai.md) — AI-consumable reference
-- [`artifacts/manual-for-human.md`](artifacts/manual-for-human.md) — User guide (Korean)
+## legacy
 
-## License
+`legacy/`는 옛 STML(`data-bind`·`data-each`·`data-field` 등 HTML 어휘로 화면을 그리던 꼴)이다. 별도 `go.mod`를 가져 뿌리 모듈의 빌드·시험에 끼지 않는다. `legacy/yongol-pkg-stml/`은 yongol에 있던 옛 STML 패키지 사본으로, 새 구현이 파서·진단 코드·시험 꼴을 옮겨 올 때 참고했다. 새 코드는 legacy를 import하지 않는다.
 
-[MIT](LICENSE)
+## 라이선스
+
+[LICENSE](LICENSE), [NOTICE](NOTICE).

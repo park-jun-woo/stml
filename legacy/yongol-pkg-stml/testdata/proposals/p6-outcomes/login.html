@@ -1,0 +1,15 @@
+<!-- 근거: 03-decisions-nisabit.md:46-47 (응답 mfa_required=true면 MFA 단계로, mfa_token은 상태에만; 성공 시 from 또는 /me), 03-decisions-nisabit.md:42-44,48, 2026-12-04-stml-gap-analysis.md:288-302 (P6 예), 원본 nisabit/web/src/pages/LoginPage.tsx:38-47,64-94,99 -->
+<!-- P6: 응답 필드에 따른 이동을 <template data-outcome>으로. mfa_token은 URL이 아니라 data-carry(history state)로 넘긴다. 원본은 같은 주소에서 단계만 바꿨다(03:46); 새 어휘에서는 받는 페이지 login-mfa를 둔다. -->
+<!-- 표현 못 함: 성공 뒤 "원래 가려던 곳(state.from)"으로 보내기(03:14,47)는 data-redirect 대상이 정적이라 못 쓴다. data-access="guest"가 그 이동을 함의한다고 볼지 결정 필요. -->
+<main data-route="/login" data-access="guest">
+  <h1>로그인</h1>
+  <form data-action="Login" data-capture="access_token -> auth.token, refresh_token -> auth.refresh">
+    <label>이메일 <input type="email" data-field="email" autocomplete="email"></label>
+    <label>비밀번호 <input type="password" data-field="password" autocomplete="current-password"></label>
+    <template data-outcome="mfa_required" data-redirect="login-mfa" data-carry="mfa_token"></template>
+    <template data-outcome="*" data-redirect="/"></template>
+    <p data-on-error="401">이메일 또는 비밀번호가 맞지 않습니다.</p>
+    <p data-on-error="400">이메일 주소와 비밀번호를 다시 확인해 주세요.</p>
+    <button type="submit">로그인</button>
+  </form>
+</main>

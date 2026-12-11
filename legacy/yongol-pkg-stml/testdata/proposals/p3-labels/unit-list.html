@@ -1,0 +1,25 @@
+<!-- 근거: 02-decisions-gozhip.md:69-70 (열거 라벨 사전 16종, 세대·계약 상태별 색), 02-decisions-gozhip.md:188-191 (UnitList 검색·보기·정렬·입주 판정·빈 상태), 원본 gozhip/legacy/frontend/admin/src/pages/units/UnitListPage.tsx:152-175,264-275, lib/constants.ts:28-38 -->
+<!-- P3: unit.status(vacant/occupied/maintenance → 공실/입주/수리중)의 라벨과 톤(success/info/warning)은 사전에. 원본 Badge variant 분기(:166)와 UNIT_STATUS_COLORS는 화면에서 사라진다. -->
+<!-- 표현 못 함: 층별 묶어 보기(floorGroups, 02:188)는 응답을 화면에서 묶는 것이라 어휘가 없다. 층 라벨 "지하N층"(02:65)은 형식 집합에 없다. -->
+<!-- 표현 못 함: 입주 = occupied ∧ 임차인 있음(02:190)은 파생 판정 → 응답 필드(is_occupied)로. 검색 0건과 원래 0건 구분(02:191)은 query 조건으로 쓴다. -->
+<main data-route="/buildings/:BuildingID/units" data-access="auth">
+  <h1>세대 관리</h1>
+  <search data-for="ListUnits">
+    <input type="search" data-param="search" placeholder="호수, 임차인, 전화번호 검색">
+  </search>
+  <section data-fetch="ListUnits" data-param-building-id="route.BuildingID" data-param-search="query.search">
+    <p data-state="units.empty && !query.search">등록된 세대가 없습니다</p>
+    <p data-state="units.empty && query.search">검색 결과가 없습니다</p>
+    <ul data-each="units">
+      <li>
+        <a data-link="unit-contracts" data-link-params="route.BuildingID -> BuildingID, item.id -> UnitID">
+          <strong data-bind="unit_number"></strong>호
+          <span data-bind="status" data-format="label"></span>
+          <span data-state="item.is_registered_rental">등록임대</span>
+        </a>
+        <p data-state="item.is_occupied"><span data-bind="tenant_name"></span> <span data-bind="tenant_phone" data-format="phone"></span></p>
+        <p data-state="!item.is_occupied">공실</p>
+      </li>
+    </ul>
+  </section>
+</main>

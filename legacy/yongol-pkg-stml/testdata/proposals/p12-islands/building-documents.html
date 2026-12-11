@@ -1,0 +1,25 @@
+<!-- 근거: 02-decisions-gozhip.md:153 (BuildingDocuments 기본값·뷰어·확인: 건축물대장 자동 선택, 토큰 붙인 PDF fetch, ConfirmModal), 02-decisions-gozhip.md:26 (1세대 contract-detail.html:48,91 다운로드 억지 표현), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingDocumentsPage.tsx:20-80 -->
+<!-- P12: PDF 렌더(pdfjs)는 아일랜드 PdfViewer. 행마다 문서 id를 props로 넘기고, 내부에서 부르는 DownloadBuildingDocument를 data-uses로 적는다. 1세대 STML은 다운로드를 data-fetch로 억지 표현했다(02:26). -->
+<!-- 표현 못 함: "건축물대장 문서를 먼저 고름"(목록+상세 자동 선택, 02:153)은 화면 상태라 어휘가 없다. 여기서는 행마다 <details>로 접는다. -->
+<main data-route="/buildings/:BuildingID/documents" data-access="auth">
+  <h1>건물 문서</h1>
+  <form data-action="CreateBuildingDocument" data-param-building-id="route.BuildingID" data-invalidates="ListBuildingDocuments">
+    <label>문서 종류 <select data-field="document_type"></select></label>
+    <label>파일 <input type="file" data-field="file" accept=".pdf"></label>
+    <output data-on-success>문서가 업로드되었습니다</output>
+    <p data-on-error>업로드 실패</p>
+    <button type="submit">업로드</button>
+  </form>
+  <section data-fetch="ListBuildingDocuments" data-param-building-id="route.BuildingID">
+    <p data-state="documents.empty">등록된 문서가 없습니다</p>
+    <ul data-each="documents">
+      <li>
+        <details>
+          <summary><span data-bind="document_type" data-format="label"></span> <span data-bind="file_name"></span></summary>
+          <figure data-component="PdfViewer" data-props="building_id <- route.BuildingID, document_id <- item.id" data-uses="DownloadBuildingDocument" data-reason="pdfjs로 PDF를 그린다(인증 헤더를 붙여 내려받음)"></figure>
+        </details>
+        <button data-action="DeleteBuildingDocument" data-param-building-id="route.BuildingID" data-param-doc-id="item.id" data-confirm="이 문서를 삭제하시겠습니까?" data-invalidates="ListBuildingDocuments">삭제</button>
+      </li>
+    </ul>
+  </section>
+</main>

@@ -1,0 +1,9 @@
+<!-- 근거: 02-decisions-gozhip.md:60 (/units/:uid → info), 02-decisions-gozhip.md:196 (UnitInfo), 원본 gozhip/legacy/frontend/admin/src/App.tsx:112-113, pages/units/UnitInfoPage.tsx:30-42 -->
+<!-- unit-create의 이동 대상. 삭제 확인은 p8-p9-confirm-access. -->
+<main data-route="/buildings/:BuildingID/units/:UnitID/info" data-access="auth">
+  <a data-link="unit-create" data-link-params="route.BuildingID">세대 추가</a>
+  <section data-fetch="GetUnit" data-param-unit-id="route.UnitID">
+    <h1><span data-bind="unit_number"></span>호</h1>
+    <p data-bind="status" data-format="label"></p>
+  </section>
+</main>

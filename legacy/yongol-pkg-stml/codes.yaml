@@ -1,0 +1,919 @@
+# Diagnostic codes of STML: the single source of their constants
+# (codes_gen.go, diagnostic.GenerateCodes), summaries and explain text (yongl stml codes,
+# yongl explain <CODE>). legacy is the code before the renumbering (ST-*)
+# and the legacy rulebook rule it replaces (TM-*), if any. ST-20 (legacy
+# TM-52) was retired before the renumbering and has no number.
+#
+# An example is one page unless it marks files with "<!-- path -->" lines
+# (path relative to the frontend directory). code_infos_test.go parses and
+# checks every example: bad must report the code, good must not.
+
+# Parse (STP-*): the parser never drops input silently, and checks do not
+# run on a site that failed to parse.
+- code: STP-001
+  name: CodeRead
+  summary: frontend directory, its layouts/ or components/ folder, or a file in it cannot be read
+  legacy: ST-P01
+  explain: |
+    The frontend directory, its layouts/ or components/ folder, or one of
+    its files could not be read. Nothing else is reported for that path.
+  fix: >-
+    Pass an existing frontend directory: <specs>/frontend/ for one site,
+    <specs>/frontend/<domain>/ for one domain. Fix the permissions of the
+    reported file.
+- code: STP-002
+  name: CodeSyntax
+  summary: 'STML file HTML syntax: element left unclosed, end tag with no open element, or comment/markup not terminated'
+  legacy: ST-P02
+  explain: |
+    STML builds its own tree and does not repair HTML the way a browser
+    does: every element is closed by its own end tag, so an element left
+    open, an end tag with no open element, or a comment without --> is an
+    error.
+  example:
+    bad: |
+      <main><section><h1>Posts</h1></main>
+    good: |
+      <main><section><h1>Posts</h1></section></main>
+  fix: >-
+    Close every element with its end tag. Only input, img, br and hr have
+    none; <x/> closes an empty element. Close comments with -->.
+- code: STP-003
+  name: CodeTag
+  summary: STML file uses an HTML element outside the STML element set (b, i, script, style, html, body, <!DOCTYPE>, ...)
+  legacy: ST-P03
+  explain: |
+    STML reads a closed set of HTML5 elements that say what something is.
+    Presentation elements (b, i, font), script and style, the document
+    shell (html, head, body) and <!DOCTYPE> are not STML.
+  example:
+    bad: |
+      <main><b>Sale</b></main>
+    good: |
+      <main><strong>Sale</strong></main>
+  fix: Use an allowed element (GRAMMAR.md "요소"), such as strong or em instead of b or i.
+- code: STP-004
+  name: CodeHTMLAttr
+  summary: STML element carries a non-data HTML attribute STML does not read (style, id, on*, required, maxlength, ...)
+  legacy: ST-P04 TM-10
+  explain: |
+    Only title and class on every element, and a few attributes per
+    element (href, alt, src, type, placeholder, value, ...), are read.
+    The advice says where the decision belongs instead.
+  example:
+    bad: |
+      <main><form data-action="Join"><input data-field="email" required></form></main>
+    good: |
+      <main><form data-action="Join"><input type="email" data-field="email"></form></main>
+  fix: >-
+    Remove it. Look goes in style.css (name a component class with
+    class="..."), ids and event handlers are implementation, and input
+    constraints (required, maxlength, pattern, min, max) belong to the
+    OpenAPI request schema.
+- code: STP-005
+  name: CodeUnknownData
+  summary: STML element carries a data-* attribute that GRAMMAR.md does not define (e.g. data-variant)
+  legacy: ST-P05
+  example:
+    bad: |
+      <main><button data-variant="primary">Save</button></main>
+    good: |
+      <main><button class="btn-primary">Save</button></main>
+  fix: >-
+    Check the spelling against GRAMMAR.md. data-variant and data-size are
+    gone: name a style.css component class with class="...".
+- code: STP-006
+  name: CodeFileKind
+  summary: data-* attribute used in a kind of STML file that does not read it (page, layout or sitemap.html)
+  legacy: ST-P06
+  explain: |
+    Pages, layouts and the sitemap each read their own vocabulary. A
+    known attribute in the wrong kind of file is reported here rather than
+    as unknown.
+  example:
+    bad: |
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- layouts/main.html -->
+      <main><slot data-outlet></slot></main>
+  fix: >-
+    Move the attribute to the kind of file that reads it: data-outlet,
+    data-nav and data-logout belong to layouts/*.html, data-page,
+    data-index, data-menu and the other sitemap attributes to
+    sitemap.html, and most page vocabulary is not read in a layout.
+- code: STP-007
+  name: CodeValue
+  summary: STML attribute value does not have the shape the attribute takes (route, operationId, condition, class, ...)
+  legacy: ST-P07 TM-17
+  explain: |
+    Every value has a shape: an operationId, a page name, a field path, a
+    route pattern, a source list, a condition, a format name, a status,
+    a component class. The message names the shape expected.
+  example:
+    bad: |
+      <main data-route="posts/:PostID"></main>
+    good: |
+      <main data-route="/posts"></main>
+  fix: >-
+    Write the value in the shape the attribute takes. Common slips: a route
+    without a leading /, == instead of = in a condition, a lower-case
+    operationId, a source kind the attribute does not accept, a Tailwind
+    utility in class.
+- code: STP-008
+  name: CodeDuplicateAttr
+  summary: STML element carries the same attribute twice
+  legacy: ST-P08
+  example:
+    bad: |
+      <main><a data-link="home" data-link="about">Home</a></main>
+    good: |
+      <!-- home.html -->
+      <main><a data-link="home">Home</a></main>
+  fix: Keep one; list values (data-invalidates, data-roles, mappings) go in one attribute.
+- code: STP-009
+  name: CodeStructure
+  summary: 'STML file shape: file name not a page name, not one root element, text outside the root, or bad sitemap.html tree'
+  legacy: ST-P10
+  explain: |
+    A page or layout file holds exactly one root element, with all text
+    inside it, and is named like a page (lower-case, - or _). sitemap.html
+    holds only <nav data-sitemap> blocks of <ul>/<li> entries.
+  example:
+    bad: |
+      <main><h1>Posts</h1></main>
+      <footer>(c) 2026</footer>
+    good: |
+      <main><h1>Posts</h1><footer>(c) 2026</footer></main>
+  fix: Wrap the content in one root element, move stray text inside it, and rename a file with upper-case letters.
+- code: STP-010
+  name: CodeNotRead
+  summary: .html file sits in a directory STML does not read (only the frontend directory and its layouts/ are read)
+  legacy: ST-P11
+  explain: |
+    Pages sit directly in the frontend directory and layouts in its
+    layouts/ folder. An .html file anywhere else would silently not exist,
+    so it is reported.
+  example:
+    bad: |
+      <!-- admin/users.html -->
+      <main></main>
+    good: |
+      <!-- admin-users.html -->
+      <main></main>
+  fix: >-
+    Move the file, or for several domains give each its own
+    frontend/<domain>/ directory and check each one.
+
+# Single-SSOT rules (STV-*): plain Go, rules.go.
+- code: STV-001
+  summary: page-level attribute (data-route, data-layout, data-access, ...) on an STML page element below the page root
+  legacy: ST-01
+  example:
+    bad: |
+      <main><section data-route="/posts"></section></main>
+    good: |
+      <main data-route="/posts"><section></section></main>
+  fix: Move data-route, data-layout, data-access, data-roles, data-feature and data-contract to the root element.
+- code: STV-002
+  summary: STML attribute sits on an element that is not its host (e.g. data-redirect on a <p>, data-sort-key off a <th>)
+  legacy: ST-02 TM-25
+  explain: |
+    Many attributes belong to one host: data-redirect to an action or an
+    outcome template, data-format to an element with data-bind,
+    data-options to a <select data-field>, data-sort-key to a <th>, and so
+    on. The message names the host.
+  example:
+    bad: |
+      <main><form data-action="Publish"><p data-redirect="index">Done</p></form></main>
+      <!-- index.html -->
+      <main></main>
+    good: |
+      <main><form data-action="Publish" data-redirect="index"><p>Done</p></form></main>
+      <!-- index.html -->
+      <main></main>
+  fix: Put the attribute on the element the message names.
+- code: STV-003
+  summary: action-scoped attribute (data-field, data-on-error, data-outcome, ...) on an STML page outside every data-action
+  legacy: ST-03 TM-25
+  example:
+    bad: |
+      <main><input data-field="email"></main>
+    good: |
+      <main><form data-action="Subscribe"><input data-field="email"></form></main>
+  fix: >-
+    Put data-field, data-on-error, data-on-success, data-outcome,
+    data-confirm-input and data-emit inside the element that carries
+    data-action.
+- code: STV-004
+  summary: STML element carries both data-link and data-action
+  legacy: ST-04
+  example:
+    bad: |
+      <main><button data-action="DeletePost" data-link="index">Delete</button></main>
+      <!-- index.html -->
+      <main></main>
+    good: |
+      <main><button data-action="DeletePost" data-redirect="index">Delete</button></main>
+      <!-- index.html -->
+      <main></main>
+  fix: Say where the action goes afterwards with data-redirect, or use two elements.
+- code: STV-005
+  summary: data-action or data-fetch nested inside another data-action element on an STML page
+  legacy: ST-05
+  example:
+    bad: |
+      <main><form data-action="CreatePost"><section data-fetch="ListTags"></section></form></main>
+    good: |
+      <main><section data-fetch="ListTags"></section><form data-action="CreatePost"></form></main>
+  fix: Move the fetch outside the action; choices of a select come from data-options on the <select data-field>.
+- code: STV-006
+  summary: data-bind, data-each or data-sort-key on an STML page has no enclosing data-fetch
+  legacy: ST-06
+  example:
+    bad: |
+      <main><h1 data-bind="title"></h1></main>
+    good: |
+      <main data-route="/posts/:PostID"><article data-fetch="GetPost" data-param-id="route.PostID"><h1 data-bind="title"></h1></article></main>
+  fix: >-
+    Put it inside the data-fetch element whose response holds the field. A
+    data-bind inside an action's data-on-success reads the action response.
+- code: STV-007
+  summary: item.* reference on an STML page outside every data-each
+  legacy: ST-07 TM-30a
+  example:
+    bad: |
+      <main><section data-fetch="GetPost"><p data-state="item.pinned">Pinned</p></section></main>
+    good: |
+      <main><section data-fetch="GetPost"><p data-state="pinned">Pinned</p></section></main>
+  fix: Use item.<field> only inside a data-each; outside it name the response field directly.
+- code: STV-008
+  summary: data-param control outside a <search data-for>, or data-confirm-input outside a <dialog data-confirm>
+  legacy: ST-08
+  example:
+    bad: |
+      <main><section data-fetch="ListPosts" data-param-q="query.q"><input type="search" data-param="q"></section></main>
+    good: |
+      <main>
+        <search data-for="ListPosts"><input type="search" data-param="q"></search>
+        <section data-fetch="ListPosts" data-param-q="query.q"></section>
+      </main>
+  fix: Put search controls in the <search data-for> of the list they filter, and data-confirm-input inside its <dialog data-confirm>.
+- code: STV-009
+  summary: <template> without data-outcome, <slot> without data-outlet, or <search> without data-for
+  legacy: ST-09
+  example:
+    bad: |
+      <main><template><p>Saved</p></template></main>
+    good: |
+      <main><p>Saved</p></main>
+  fix: Give <template> a data-outcome, <slot> a data-outlet and <search> a data-for, or use another element.
+- code: STV-010
+  summary: data-prefill names an op that is not a data-fetch of the same STML page
+  legacy: ST-10 TM-54
+  example:
+    bad: |
+      <main><form data-action="UpdateProfile" data-prefill="GetProfile"></form></main>
+    good: |
+      <main><section data-fetch="GetProfile"><form data-action="UpdateProfile" data-prefill="GetProfile"></form></section></main>
+  fix: Name a data-fetch of the same page, or add it (usually around the form).
+- code: STV-011
+  summary: condition <Op>.x on an STML page names an op that is not a data-fetch of that page
+  legacy: ST-11
+  example:
+    bad: |
+      <main><p data-state="GetStats.loading">Loading</p></main>
+    good: |
+      <main><section data-fetch="GetStats"><p data-state="GetStats.loading">Loading</p></section></main>
+  fix: A condition's <Op>.x refers to a data-fetch of the same page; add the fetch or refer to a field in scope.
+- code: STV-012
+  summary: <search data-for> names no data-fetch of the page, or that fetch does not read a control's query.<name>
+  legacy: ST-12
+  example:
+    bad: |
+      <main>
+        <search data-for="ListPosts"><input type="search" data-param="q"></search>
+        <section data-fetch="ListPosts"></section>
+      </main>
+    good: |
+      <main>
+        <search data-for="ListPosts"><input type="search" data-param="q"></search>
+        <section data-fetch="ListPosts" data-param-q="query.q"></section>
+      </main>
+  fix: Name a data-fetch of this page in data-for, and let it read every control (data-param-<arg>="query.<name>").
+- code: STV-013
+  summary: data-link-query passes a query.<name> that the target STML page does not read
+  legacy: ST-13
+  example:
+    bad: |
+      <!-- index.html -->
+      <main><a data-link="posts" data-link-query="'draft' -> status">Drafts</a></main>
+      <!-- posts.html -->
+      <main></main>
+    good: |
+      <!-- index.html -->
+      <main><a data-link="posts" data-link-query="'draft' -> status">Drafts</a></main>
+      <!-- posts.html -->
+      <main><section data-fetch="ListPosts" data-param-status="query.status"></section></main>
+  fix: Read the query on the target page (a data-param-* or a condition with query.<name>), or drop the item.
+- code: STV-014
+  summary: sort header (data-sort-key) or data-default-sort whose data-fetch does not read query.sort
+  legacy: ST-14
+  example:
+    bad: |
+      <main><section data-fetch="ListPosts" data-default-sort="created_at desc"></section></main>
+    good: |
+      <main><section data-fetch="ListPosts" data-param-sort="query.sort" data-default-sort="created_at desc"></section></main>
+  fix: Pass the sort to the operation with data-param-sort="query.sort" on the data-fetch.
+- code: STV-015
+  summary: data-error-field names no data-field of the enclosing data-action
+  legacy: ST-15
+  example:
+    bad: |
+      <main><form data-action="Login">
+        <input data-field="email">
+        <p data-on-error="401" data-error-field="password">Wrong password</p>
+      </form></main>
+    good: |
+      <main><form data-action="Login">
+        <input data-field="email"><input type="password" data-field="password">
+        <p data-on-error="401" data-error-field="password">Wrong password</p>
+      </form></main>
+  fix: Name a data-field of the same action.
+- code: STV-016
+  summary: same data-on-error case (status, status:code or catch-all) declared twice in one data-action
+  legacy: ST-16
+  example:
+    bad: |
+      <main><form data-action="Join">
+        <p data-on-error="409">Already a member</p>
+        <p data-on-error="409">Taken</p>
+      </form></main>
+    good: |
+      <main><form data-action="Join">
+        <p data-on-error="409:already_member">Already a member</p>
+        <p data-on-error="409:email_taken">Taken</p>
+      </form></main>
+  fix: One element per status (or status:code), and at most one valueless data-on-error (the catch-all).
+- code: STV-017
+  summary: 'data-outcome branches: a branch lacks data-redirect, no or a second "*" branch, or data-redirect on the action itself'
+  legacy: ST-17
+  example:
+    bad: |
+      <main><form data-action="Login">
+        <template data-outcome="mfa_required" data-redirect="login-mfa"></template>
+      </form></main>
+      <!-- login-mfa.html -->
+      <main></main>
+    good: |
+      <main><form data-action="Login">
+        <template data-outcome="mfa_required" data-redirect="login-mfa"></template>
+        <template data-outcome="*" data-redirect="login-mfa"></template>
+      </form></main>
+      <!-- login-mfa.html -->
+      <main></main>
+  fix: >-
+    Give every branch a data-redirect, add exactly one
+    <template data-outcome="*">, and remove data-redirect from the action
+    element itself.
+- code: STV-018
+  summary: data-carry without a data-redirect to a page name, or a page reads a carry.<name> no redirect carries
+  legacy: ST-18
+  example:
+    bad: |
+      <main><form data-action="Login" data-carry="mfa_token"></form></main>
+    good: |
+      <main><form data-action="Login" data-carry="mfa_token" data-redirect="login-mfa"></form></main>
+      <!-- login-mfa.html -->
+      <main><form data-action="VerifyMfa" data-param-token="carry.mfa_token"></form></main>
+  fix: >-
+    Pair data-carry with data-redirect="<page name>" on the same element,
+    and carry every carry.<name> the target page reads.
+- code: STV-019
+  summary: two inputs in one data-action name the same data-field (only radios and valued checkboxes may share one)
+  legacy: ST-19
+  example:
+    bad: |
+      <main><form data-action="Join">
+        <input data-field="email">
+        <input type="email" data-field="email">
+      </form></main>
+    good: |
+      <main><form data-action="Join"><input type="email" data-field="email"></form></main>
+  fix: Keep one input per field; radio inputs and checkboxes with a value may share one.
+- code: STV-020
+  summary: data-confirm misshaped (empty on an action, message on a dialog, incomplete type-match, stray data-match) or repeated
+  legacy: ST-21
+  example:
+    bad: |
+      <main><form data-action="DeletePost" data-confirm=""></form></main>
+    good: |
+      <main><form data-action="DeletePost" data-confirm="Delete this post?"></form></main>
+  fix: >-
+    On an action, data-confirm holds the message. A <dialog data-confirm>
+    takes "" or "type-match"; type-match needs data-match and exactly one
+    <input data-confirm-input>. One confirmation per action.
+- code: STV-021
+  summary: data-trigger="load" action contains a data-field input the user can never fill
+  legacy: ST-22
+  example:
+    bad: |
+      <main><form data-action="VerifyEmail" data-trigger="load"><input data-field="code"></form></main>
+    good: |
+      <main><form data-action="VerifyEmail" data-trigger="load" data-param-code="query.code"></form></main>
+  fix: An action run on page load takes its values from data-param-* (route.*, query.*); drop the inputs or data-trigger.
+- code: STV-022
+  summary: data-min is greater than data-max on a repeated data-field
+  legacy: ST-24
+  example:
+    bad: |
+      <main><form data-action="SaveRooms"><fieldset data-field="rooms" data-min="3" data-max="1"></fieldset></form></main>
+    good: |
+      <main><form data-action="SaveRooms"><fieldset data-field="rooms" data-min="1" data-max="3"></fieldset></form></main>
+  fix: Make data-min less than or equal to data-max.
+- code: STV-023
+  summary: <input type="radio" data-field> has no value attribute
+  legacy: ST-25
+  example:
+    bad: |
+      <main><form data-action="SaveKind"><input type="radio" data-field="kind"></form></main>
+    good: |
+      <main><form data-action="SaveKind"><input type="radio" data-field="kind" value="office"></form></main>
+  fix: Give each radio input the value it sends.
+- code: STV-024
+  summary: data-roles on a page root or sitemap.html entry whose data-access is not auth
+  legacy: ST-26
+  example:
+    bad: |
+      <main data-access="public" data-roles="admin"></main>
+    good: |
+      <main data-access="auth" data-roles="admin"></main>
+  fix: Roles exist only for a signed-in user; use data-access="auth" with data-roles.
+- code: STV-025
+  summary: data-component island has no components/<Name>.tsx in the frontend directory
+  legacy: ST-30 TM-09
+  example:
+    bad: |
+      <main><figure data-component="SalesChart" data-reason="chart library"></figure></main>
+    good: |
+      <main><figure data-component="SalesChart" data-reason="chart library"></figure></main>
+      <!-- components/SalesChart.tsx -->
+      export default function SalesChart() { return null }
+  fix: Add components/<Name>.tsx in the frontend directory, or fix the name. Contract-only pages are exempt.
+- code: STV-026
+  summary: contract-only page (data-contract) contains text, which only its hand-written React may render
+  legacy: ST-35
+  example:
+    bad: |
+      <main data-contract="SecuritySettings"><h1>Security</h1><section data-fetch="GetMySecurity"></section></main>
+    good: |
+      <main data-contract="SecuritySettings"><section data-fetch="GetMySecurity"></section></main>
+  fix: Leave the elements empty; the hand-written React renders the text.
+- code: STV-027
+  summary: two STML pages are mounted at the same data-route (/a/:X and /a/:Y count as one)
+  legacy: ST-40
+  example:
+    bad: |
+      <!-- posts.html -->
+      <main data-route="/posts"></main>
+      <!-- post-list.html -->
+      <main data-route="/posts"></main>
+    good: |
+      <!-- posts.html -->
+      <main data-route="/posts"></main>
+      <!-- post-list.html -->
+      <main data-route="/posts/all"></main>
+  fix: Give each page its own route; /a/:X and /a/:Y are the same route.
+- code: STV-028
+  summary: route.<Name> on an STML page is not a segment of that page's data-route
+  legacy: ST-41 TM-27
+  example:
+    bad: |
+      <main data-route="/posts"><section data-fetch="GetPost" data-param-id="route.PostID"></section></main>
+    good: |
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-param-id="route.PostID"></section></main>
+  fix: Add the segment to data-route, or fix the name (case matters).
+- code: STV-029
+  summary: data-link names no page file (<name>.html) in the frontend directory
+  legacy: ST-43 TM-31
+  example:
+    bad: |
+      <main><a data-link="post-list">Posts</a></main>
+    good: |
+      <main><a data-link="post-list">Posts</a></main>
+      <!-- post-list.html -->
+      <main></main>
+  fix: data-link names a page file without .html; add the page or fix the name.
+- code: STV-030
+  summary: data-link-params / data-redirect-params leave a required target route segment unfilled, fill one twice, or name none
+  legacy: ST-44 TM-32 TM-33
+  example:
+    bad: |
+      <!-- index.html -->
+      <main><section data-fetch="ListPosts"><ul data-each="posts"><li><a data-link="post-detail">Post</a></li></ul></section></main>
+      <!-- post-detail.html -->
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-param-id="route.PostID"></section></main>
+    good: |
+      <!-- index.html -->
+      <main><section data-fetch="ListPosts"><ul data-each="posts"><li><a data-link="post-detail" data-link-params="item.id -> PostID">Post</a></li></ul></section></main>
+      <!-- post-detail.html -->
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-param-id="route.PostID"></section></main>
+  fix: >-
+    Fill every required segment of the target route once
+    ("item.id -> PostID"; the short form "item.id" needs exactly one
+    required segment). Layouts and the sitemap cannot use route.*.
+- code: STV-031
+  summary: data-redirect names neither a page nor a path some page is mounted at, or data-redirect-params follows a static path
+  legacy: ST-45 TM-26 TM-33
+  example:
+    bad: |
+      <main><form data-action="CreatePost" data-redirect="/nowhere"></form></main>
+    good: |
+      <main data-route="/posts"><form data-action="CreatePost" data-redirect="/posts"></form></main>
+  fix: Redirect to a page name or to a path some page is mounted at; data-redirect-params needs a page name.
+- code: STV-032
+  summary: layout file has no <slot data-outlet> or more than one
+  legacy: ST-50
+  example:
+    bad: |
+      <!-- layouts/main.html -->
+      <main><h1>App</h1></main>
+    good: |
+      <!-- layouts/main.html -->
+      <main><h1>App</h1><slot data-outlet></slot></main>
+  fix: Add exactly one <slot data-outlet></slot> where pages render.
+- code: STV-033
+  summary: layout file contains a second data-logout element
+  legacy: ST-51
+  example:
+    bad: |
+      <!-- layouts/main.html -->
+      <main><button data-logout>Out</button><button data-logout>Sign out</button><slot data-outlet></slot></main>
+    good: |
+      <!-- layouts/main.html -->
+      <main><button data-logout>Sign out</button><slot data-outlet></slot></main>
+  fix: Keep one data-logout per layout.
+- code: STV-034
+  summary: data-layout on an STML page names no layouts/<name>.html file
+  legacy: ST-52 TM-11 TM-41
+  example:
+    bad: |
+      <main data-layout="admin"></main>
+    good: |
+      <main data-layout="admin"></main>
+      <!-- layouts/admin.html -->
+      <main><slot data-outlet></slot></main>
+  fix: Add layouts/<name>.html or fix the name.
+- code: STV-035
+  summary: layout uses data-nav although sitemap.html exists and declares the menu
+  legacy: ST-53 TM-44
+  example:
+    bad: |
+      <!-- layouts/main.html -->
+      <main><nav><a data-nav="index">Home</a></nav><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="index">Home</li></ul></nav>
+    good: |
+      <!-- layouts/main.html -->
+      <main><nav></nav><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="index">Home</li></ul></nav>
+  fix: With sitemap.html the menu comes from the sitemap; move the entry there and drop data-nav.
+- code: STV-036
+  summary: data-nav in a layout names no page or mounted path, or a page whose route has required segments
+  legacy: ST-54 TM-36
+  example:
+    bad: |
+      <!-- layouts/main.html -->
+      <main><nav><a data-nav="post-detail">Post</a></nav><slot data-outlet></slot></main>
+      <!-- post-detail.html -->
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-param-id="route.PostID"></section></main>
+    good: |
+      <!-- layouts/main.html -->
+      <main><nav><a data-nav="/posts">Posts</a></nav><slot data-outlet></slot></main>
+      <!-- post-list.html -->
+      <main data-route="/posts"></main>
+  fix: Name a page (or path) whose route needs no value; reach pages with required segments by data-link and data-link-params.
+- code: STV-037
+  summary: sitemap.html data-page names no page file in the frontend directory
+  legacy: ST-60 TM-39
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="reports">Reports</li></ul></nav>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="reports">Reports</li></ul></nav>
+      <!-- reports.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: data-page names a page file without .html; add the page or fix the name.
+- code: STV-038
+  summary: sitemap.html entry has both data-page and <a href>, or page-only attributes (data-index, data-menu, ...) without data-page
+  legacy: ST-61 TM-39 TM-42
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index"><a href="https://example.com">Home</a></li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index">Home</li><li><a href="https://example.com">Help</a></li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: >-
+    An entry is a page (data-page), an external link (<a href>) or a group
+    label; data-index, data-menu and data-crumb-field belong to page
+    entries.
+- code: STV-039
+  summary: sitemap.html lists the same data-page twice
+  legacy: ST-62 TM-40
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index">Home</li><li data-page="index">Start</li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index">Home</li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: List each page once.
+- code: STV-040
+  summary: sitemap.html has a second data-index, or the data-index page's route has required segments
+  legacy: ST-63 TM-42
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="a" data-index>A</li><li data-page="b" data-index>B</li></ul></nav>
+      <!-- a.html -->
+      <main></main>
+      <!-- b.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="a" data-index>A</li><li data-page="b">B</li></ul></nav>
+      <!-- a.html -->
+      <main></main>
+      <!-- b.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: Keep one data-index, on a page whose route has no required segment.
+- code: STV-041
+  summary: sitemap.html dynamic menu <ul> lacks data-fetch, data-each, data-link or data-label-field, or is in a data-entry block
+  legacy: ST-64 TM-48 TM-30
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li>Boards<ul data-fetch="ListBoards" data-link="board"></ul></li></ul></nav>
+      <!-- board.html -->
+      <main></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li>Boards<ul data-fetch="ListBoards" data-each="boards" data-link="board" data-label-field="name"></ul></li></ul></nav>
+      <!-- board.html -->
+      <main></main>
+  fix: >-
+    A dynamic group <ul> declares data-fetch, data-each, data-link and
+    data-label-field together, and sits in a block without data-entry.
+- code: STV-042
+  summary: data-access on a page root contradicts the access sitemap.html gives that page
+  legacy: ST-66
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app" data-access="auth"><ul><li data-page="index">Home</li></ul></nav>
+      <!-- index.html -->
+      <main data-access="public"></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app" data-access="auth"><ul><li data-page="index">Home</li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: Declare a page's access in one place, on its root or in the sitemap.
+- code: STV-043
+  summary: sitemap.html data-crumb-field entry points to a page that declares no data-fetch
+  legacy: ST-67 TM-50
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index" data-crumb-field="name">Home</li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index" data-crumb-field="name">Home</li></ul></nav>
+      <!-- index.html -->
+      <main><section data-fetch="GetHome"></section></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: The crumb label is read from the page's data-fetch; add it or drop data-crumb-field.
+
+# Lint (STL-*): advice, does not block generation.
+- code: STL-001
+  name: CodeOverride
+  summary: <!-- @override --> comment in an STML file is no longer read
+  legacy: ST-P09
+  example:
+    bad: |
+      <!-- @override class="p-4" -->
+      <main></main>
+    good: |
+      <main class="page"></main>
+  fix: >-
+    Declare a component class in style.css @layer components, write
+    class="<name>" on the element, and delete the comment.
+- code: STL-002
+  summary: data-strip-query names a query.<name> the STML page does not read
+  legacy: ST-23
+  example:
+    bad: |
+      <main><form data-action="VerifyEmail" data-strip-query="token"></form></main>
+    good: |
+      <main><form data-action="VerifyEmail" data-param-token="query.token" data-strip-query="token"></form></main>
+  fix: Strip only queries the page reads, or drop the name.
+- code: STL-003
+  summary: island (data-component) has no data-reason saying why STML cannot express it
+  legacy: ST-31
+  example:
+    bad: |
+      <main><figure data-component="SalesChart"></figure></main>
+      <!-- components/SalesChart.tsx -->
+      export default function SalesChart() { return null }
+    good: |
+      <main><figure data-component="SalesChart" data-reason="chart library"></figure></main>
+      <!-- components/SalesChart.tsx -->
+      export default function SalesChart() { return null }
+  fix: Say why STML cannot express it in data-reason.
+- code: STL-004
+  summary: same data-component island declared with different data-uses at two places
+  legacy: ST-32
+  example:
+    bad: |
+      <main>
+        <figure data-component="Pdf" data-reason="viewer" data-uses="GetDoc"></figure>
+        <figure data-component="Pdf" data-reason="viewer"></figure>
+      </main>
+      <!-- components/Pdf.tsx -->
+      export default function Pdf() { return null }
+    good: |
+      <main>
+        <figure data-component="Pdf" data-reason="viewer" data-uses="GetDoc"></figure>
+        <figure data-component="Pdf" data-reason="viewer" data-uses="GetDoc"></figure>
+      </main>
+      <!-- components/Pdf.tsx -->
+      export default function Pdf() { return null }
+  fix: Declare the same data-uses wherever the component is used.
+- code: STL-005
+  summary: island (data-component) on a contract-only page (data-contract)
+  legacy: ST-36
+  example:
+    bad: |
+      <main data-contract="Settings"><section data-fetch="GetSettings"><figure data-component="Chart"></figure></section></main>
+    good: |
+      <main data-contract="Settings"><section data-fetch="GetSettings"></section></main>
+  fix: A contract-only page is all hand-written React; drop the island.
+- code: STL-006
+  summary: contract-only page (data-contract) declares no data-fetch, data-action or data-uses
+  legacy: ST-37
+  example:
+    bad: |
+      <main data-contract="Settings"></main>
+    good: |
+      <main data-contract="Settings"><section data-fetch="GetSettings"></section></main>
+  fix: Declare what the component calls with data-fetch, data-action or data-uses.
+- code: STL-007
+  summary: data-route segment :<Name> is read by no route.<Name> on the page
+  legacy: ST-42 TM-28
+  example:
+    bad: |
+      <main data-route="/posts/:PostID"></main>
+    good: |
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-param-id="route.PostID"></section></main>
+  fix: Read the segment with route.<Name>, or drop it from data-route.
+- code: STL-008
+  summary: sitemap.html group <li> has no label text
+  legacy: ST-65
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li><ul><li data-page="index">Home</li></ul></li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li>Start<ul><li data-page="index">Home</li></ul></li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+  fix: Write the group name as the text of the <li>.
+- code: STL-009
+  summary: STML page uses a <div>, which says nothing about its content
+  legacy: ST-70
+  example:
+    bad: |
+      <main><div><p>Hello</p></div></main>
+    good: |
+      <main><section><p>Hello</p></section></main>
+  fix: Use an element that says what the content is (section, article, header, footer, form, ...).
+- code: STL-010
+  summary: layout file is used by no page root and no sitemap block
+  legacy: TM-13
+  explain: >-
+    Checked only when every page names its layout itself (data-layout on
+    its root or on the sitemap block that lists it). A page naming none
+    renders in the manifest's frontend.defaultLayout, which may be the
+    layout in question; that part is a cross check.
+  example:
+    bad: |
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+      <!-- layouts/old.html -->
+      <main><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main data-layout="app"></main>
+    good: |
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main data-layout="app"></main>
+  fix: Name the layout with data-layout on a page root or a <nav data-sitemap>, or delete the file.
+- code: STL-011
+  summary: sitemap.html menu draws pages but the site has no layout to show it in
+  legacy: TM-51
+  explain: >-
+    The menu and the breadcrumb render in a layout. Checked when there is
+    no layout file and no page or sitemap block names a layout; the
+    manifest's frontend.defaultLayout is a cross check.
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="index" data-index>Home</li></ul></nav>
+      <!-- index.html -->
+      <main></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index" data-index>Home</li></ul></nav>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main></main>
+  fix: Add layouts/<name>.html with <slot data-outlet></slot> and name it with data-layout on the <nav data-sitemap>.
+- code: STL-012
+  summary: page is reached from no menu entry, index, entry block or link
+  legacy: TM-43
+  explain: >-
+    Checked when sitemap.html names the index (data-index). Roots are the
+    index page, data-entry block pages, pages routed at "/", pages the menu
+    draws, dynamic group links and what layouts navigate to; edges are
+    data-link, data-nav, data-redirect and the breadcrumb up the sitemap
+    tree. Without data-index the entry is the manifest's frontend.index,
+    a cross check.
+  example:
+    bad: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index" data-index>Home</li></ul></nav>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main></main>
+      <!-- about.html -->
+      <main></main>
+    good: |
+      <!-- sitemap.html -->
+      <nav data-sitemap data-layout="app"><ul><li data-page="index" data-index>Home</li></ul></nav>
+      <!-- layouts/app.html -->
+      <main><slot data-outlet></slot></main>
+      <!-- index.html -->
+      <main><a data-link="about">About</a></main>
+      <!-- about.html -->
+      <main></main>
+  fix: Link to the page (data-link, data-nav, data-redirect), list it in the sitemap menu, or delete it.

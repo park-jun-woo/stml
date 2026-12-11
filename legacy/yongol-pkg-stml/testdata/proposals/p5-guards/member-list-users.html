@@ -1,0 +1,18 @@
+<!-- 근거: 02-decisions-gozhip.md:61 (회원 컴포넌트 4개가 role prop으로 라우트 17개), 02-decisions-gozhip.md:107-108 (역할별 설정, members?role=&search=), 원본 gozhip/legacy/frontend/admin/src/App.tsx:147, pages/members/MemberListPage.tsx:28-36,77-80,195-225 -->
+<!-- role prop은 라우트마다 리터럴 인자('admin')로 고정한다. 역할마다 페이지 하나(owners·tenants·offices·agents도 같은 꼴). -->
+<main data-route="/users" data-access="auth">
+  <h1>임직원 관리</h1>
+  <search data-for="ListMembers">
+    <input type="search" data-param="search" placeholder="이름, 이메일 검색">
+  </search>
+  <section data-fetch="ListMembers" data-param-role="'admin'" data-param-search="query.search">
+    <p data-state="members.empty">등록된 임직원이 없습니다</p>
+    <ul data-each="members">
+      <li>
+        <a data-link="member-detail-user" data-link-params="item.id -> UserID"><strong data-bind="name"></strong></a>
+        <span data-bind="email"></span>
+        <span data-state="!item.is_active">비활성</span>
+      </li>
+    </ul>
+  </section>
+</main>

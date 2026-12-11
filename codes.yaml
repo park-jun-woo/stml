@@ -1,0 +1,1252 @@
+# Diagnostic codes of STML: the single source of their constants
+# (codes_gen.go, diagnostic.GenerateCodes), summaries, explanations and
+# examples. legacy is the code before the 2019 renumbering (ST-*) and the
+# legacy rulebook rule (TM-*), if any. Codes whose meaning was dropped by
+# the new STML (2026-12) stay here as retired: their numbers are never
+# reused, and the summary says what took their place.
+#
+# Examples. An example is one frontend directory. Lines up to the first
+# file marker belong to page.html; a line that is only
+#
+#     <!-- path -->
+#
+# starts the file at path, relative to the frontend directory (x.html,
+# layouts/x.html, sitemap.html, components/x.yaml, components/x.tsx, or
+# any other path a code is about). Component implementations (.tsx) are
+# not read, so one line is enough. code_examples_test.go parses and checks
+# every example the way yongol does (ParseDir, then Check when the parse
+# is generable): bad must report the code, good must report nothing, lint
+# included.
+
+# Parse (STP-*): the parser never drops input silently, and checks do not
+# run on a site that failed to parse.
+- code: STP-001
+  name: CodeRead
+  summary: frontend directory, its layouts/ or components/ folder, or a file in it cannot be read
+  legacy: ST-P01
+  explain: |
+    The frontend directory, its layouts/ or components/ folder, or one of
+    their files could not be read (missing, no permission, or a folder
+    where a file is expected, such as a folder named x.html). Nothing else
+    is reported for that path.
+  example:
+    bad: |
+      <!-- post.html/page.html -->
+      <main></main>
+    good: |
+      <main></main>
+  fix: >-
+    Pass an existing frontend directory: <specs>/frontend/ for one site,
+    <specs>/frontend/<domain>/ for one domain. Rename folders whose names
+    end in .html and fix the permissions of the reported path.
+  basis: A file that cannot be read would silently drop a page, a layout or a contract.
+- code: STP-002
+  name: CodeSyntax
+  summary: 'STML file HTML syntax: element left unclosed, end tag with no open element, or comment not terminated'
+  legacy: ST-P02
+  explain: |
+    STML builds its own tree and does not repair HTML the way a browser
+    does: every element is closed by its own end tag, so an element left
+    open, an end tag with no open element, or a comment without --> is an
+    error.
+  example:
+    bad: |
+      <main><section></main>
+    good: |
+      <main><section></section></main>
+  fix: Close every element with its end tag (<x/> closes an empty element) and close comments with -->.
+  basis: A browser-style repaired tree would make the written nesting and the generated JSX differ.
+- code: STP-003
+  name: CodeTag
+  summary: STML file uses an element outside the STML element set (p, span, input, table, html, <!DOCTYPE>, ...)
+  legacy: ST-P03
+  explain: |
+    Pages and layouts are skeletons: main, section, article, aside,
+    header, footer, nav, form, div, search, dialog, ul and li, plus <slot>
+    in layouts. Everything that shows words, inputs or media is drawn by a
+    component. sitemap.html uses nav, ul, li and a.
+  example:
+    bad: |
+      <main><p></p></main>
+    good: |
+      <main><section></section></main>
+  fix: Use a skeleton element, or put a data-component element where the content goes.
+  basis: Content markup in STML would be a second, unchecked place that draws the screen beside the components.
+- code: STP-004
+  name: CodeHTMLAttr
+  summary: STML element carries a non-data HTML attribute STML does not read (id, style, on*, href, ...)
+  legacy: ST-P04 TM-10
+  explain: |
+    Besides data-* attributes STML reads class on page and layout elements
+    and href on the <a> of a sitemap item. Every other HTML attribute is an
+    implementation detail of a component.
+  example:
+    bad: |
+      <main id="top"></main>
+    good: |
+      <main></main>
+  fix: Drop the attribute; styles go in style.css through class, behaviour in a component.
+  basis: Attributes STML does not read would be silently lost in the generated React.
+- code: STP-005
+  name: CodeUnknownData
+  summary: STML element carries a data-* attribute STML does not define (data-variant, or an old one such as data-bind)
+  legacy: ST-P05
+  explain: |
+    The attribute is not in GRAMMAR.md. Attributes of the old STML
+    (data-bind, data-each, data-field, data-param-*, data-carry, ...) are
+    reported with what replaces them.
+  example:
+    bad: |
+      <main data-variant="wide"></main>
+    good: |
+      <main class="wide"></main>
+  fix: Follow the advice of the message; see GRAMMAR.md, old and new vocabulary.
+  basis: An unknown attribute is a typo or an old construct that no longer does anything.
+- code: STP-006
+  name: CodeFileKind
+  summary: data-* attribute used in a kind of STML file that does not read it (page or layout vs sitemap.html)
+  legacy: ST-P06
+  explain: |
+    data-page, data-index, data-menu, data-icon, data-sitemap and
+    data-entry belong to sitemap.html; data-fetch, data-in, data-route and
+    the other element attributes belong to pages and layouts.
+  example:
+    bad: |
+      <main data-page="home"></main>
+    good: |
+      <main></main>
+  fix: Move the attribute to the kind of file that reads it.
+  basis: An attribute in the wrong kind of file is never read.
+- code: STP-007
+  name: CodeValue
+  summary: STML attribute value does not have the shape the attribute takes (route, operationId, name, class, ...)
+  legacy: ST-P07 TM-17
+  explain: |
+    Every attribute with a fixed value shape is checked: data-route is a
+    route pattern, data-fetch and data-action an operationId (PascalCase),
+    data-component a kebab-case name, valueless attributes have no value,
+    class tokens are component class names (no Tailwind utility).
+  example:
+    bad: |
+      <main><section data-fetch="listPosts"></section></main>
+    good: |
+      <main><section data-fetch="ListPosts"></section></main>
+  fix: Write the value in the shape the message names.
+  basis: A misshaped value cannot be matched against OpenAPI, the pages or style.css.
+- code: STP-008
+  name: CodeDuplicateAttr
+  summary: STML element carries the same attribute twice
+  legacy: ST-P08
+  example:
+    bad: |
+      <main class="page" class="wide"></main>
+    good: |
+      <main class="page wide"></main>
+  fix: Keep one; class takes a space list.
+  explain: |
+    HTML keeps the first of two same attributes and drops the second.
+    STML reports it instead.
+  basis: The dropped value is a silent loss.
+- code: STP-009
+  name: CodeStructure
+  summary: 'STML file shape: bad file or contract name, not one root element, or a sitemap.html element out of place'
+  legacy: ST-P10
+  explain: |
+    A page or layout file is named like a page (lower-case letters,
+    digits, _ and -) and has exactly one root element. A contract is named
+    in kebab-case. sitemap.html holds <nav data-sitemap> blocks of <ul>
+    lists of <li> items; block attributes go on the nav, item attributes
+    on the li and href on the a.
+  example:
+    bad: |
+      <main></main>
+      <footer></footer>
+    good: |
+      <main><footer></footer></main>
+  fix: Wrap the content in one root element, rename the file, or put the sitemap element where the message says.
+  basis: One root element per file and a fixed sitemap tree are what the generator maps to routes and menus.
+- code: STP-010
+  name: CodeNotRead
+  summary: file sits where STML does not read it (.html in another folder, other files or .tsx without a contract in components/ other than _ shared modules)
+  legacy: ST-P11
+  explain: |
+    STML reads pages from the frontend directory, layouts from layouts/,
+    and contracts (<name>.yaml) with their implementations (<name>.tsx)
+    from components/. A .ts or .tsx in components/ whose name starts with
+    _ is a shared module the implementations import; it needs no contract
+    and is copied as written. An .html file in any other folder, any other
+    file in components/, and a .tsx without its contract would be silently
+    ignored.
+  example:
+    bad: |
+      <main></main>
+      <!-- old/page.html -->
+      <main></main>
+    good: |
+      <main></main>
+  fix: Move the file where STML reads it, write the missing contract, or move it out of the frontend directory.
+  basis: A page or component that silently does not exist is worse than an error.
+- code: STP-011
+  name: CodeText
+  summary: page or layout holds text; words are drawn by components
+  explain: |
+    Pages and layouts hold no text other than white space. Words come
+    from components; fixed words are passed to a component as a data-in
+    literal. Only sitemap.html item labels are text.
+  example:
+    bad: |
+      <main>Posts</main>
+    good: |
+      <main><header data-component="page-title" data-in='{text: "Posts"}'></header></main>
+      <!-- components/page-title.yaml -->
+      props:
+        text: {type: string}
+      <!-- components/page-title.tsx -->
+      export function PageTitle() { return null }
+  fix: Draw the words with a component; pass fixed text as a data-in literal.
+  basis: Text in the skeleton would be a second place that draws the screen, outside the component contracts.
+- code: STP-012
+  name: CodeBlockSyntax
+  summary: "data-in or data-out value is not a block ({name: value, ...}) or a ctx reference, or is not quoted with '"
+  explain: |
+    A block is {name: value, ...} or one ctx reference ctx["k"] /
+    ctx["k"]["s"], written inside single quotes so the keys can use double
+    quotes. Names are unquoted; values are ctx references or JSON values.
+    An empty block, a trailing comma, an empty key or a third key level is
+    an error.
+  example:
+    bad: |
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"],}'></section></main>
+    good: |
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}'></section></main>
+  fix: Write the block as the message says; see GRAMMAR.md, data-in and data-out.
+  basis: The block grammar is the TANGO input and output block grammar, so one reader serves both SSOTs.
+- code: STP-013
+  name: CodeBlockShape
+  summary: block does not fit its element (bare reference where names are needed, non-reference data-out value, nesting too deep)
+  explain: |
+    A bare ctx reference is the data-out of a fetch or action (the whole
+    response body) or the data-in of an action (a whole event as the
+    request body); everything else names its entries. data-out values are
+    ctx references. data-in values nest one object or array inside the
+    block and one more object inside an array.
+  example:
+    bad: |
+      <main><section data-fetch="ListPosts" data-in='ctx["query"]["q"]'></section></main>
+    good: |
+      <main><section data-fetch="ListPosts" data-in='{q: ctx["query"]["q"]}'></section></main>
+  fix: Name the entries, write data-out values as ctx references, or pass deeper values from ctx.
+  basis: Each element kind maps a block to one thing (parameters, body, props, events); other shapes have no mapping.
+- code: STP-014
+  name: CodeBlockDuplicate
+  summary: block writes the same name twice, or data-out writes the same ctx path twice or one inside another
+  explain: |
+    A name appears once per block or nested object. A data-out writes each
+    ctx path once, and never a path and a path inside it (ctx["a"] and
+    ctx["a"]["b"]).
+  example:
+    bad: |
+      <main><section data-fetch="ListPosts" data-in='{q: ctx["query"]["q"], q: ctx["query"]["s"]}'></section></main>
+    good: |
+      <main><section data-fetch="ListPosts" data-in='{q: ctx["query"]["q"], s: ctx["query"]["s"]}'></section></main>
+  fix: Keep one of the names, or write each result to its own key.
+  basis: The second write would hide or tear the first.
+- code: STP-015
+  name: CodeContractSyntax
+  summary: 'component contract (components/<name>.yaml): YAML syntax, unknown key, value of the wrong form, or bad name'
+  explain: |
+    A contract is YAML with props, required and events. props and events
+    map names (block names) to schemas; schema keys are type, $ref,
+    properties, required, items, enum, nullable, format and description.
+  example:
+    bad: |
+      <main><section data-component="post-view"></section></main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      slots: [header]
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+    good: |
+      <main><section data-component="post-view"></section></main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+  fix: Write the contract as GRAMMAR.md, component contracts, shows.
+  basis: The contract is what the generator types the component from; a key it does not know is silently lost.
+- code: STP-016
+  name: CodeContractSchema
+  summary: 'contract schema: unknown type, $ref with type or not #/components/schemas/<Name>, required name not listed'
+  explain: |
+    A schema has type (string, integer, number, boolean, object, array)
+    or $ref to an OpenAPI component schema, not both. required names are
+    listed in props (or properties). An event may carry any value; one an
+    action sends as its body is an object (STV-049).
+  example:
+    bad: |
+      <main><section data-component="post-title"></section></main>
+      <!-- components/post-title.yaml -->
+      props:
+        title: {type: text}
+      <!-- components/post-title.tsx -->
+      export function PostTitle() { return null }
+    good: |
+      <main><section data-component="post-title"></section></main>
+      <!-- components/post-title.yaml -->
+      props:
+        title: {type: string}
+      <!-- components/post-title.tsx -->
+      export function PostTitle() { return null }
+  fix: Use a JSON Schema type or one $ref, and list every required name.
+  basis: The generator turns each schema into a TypeScript type; a schema without one cannot be typed.
+
+# Standalone checks (STV-*): Check, rules.go. They need no OpenAPI and no
+# style.css; yongol cross-checks those.
+- code: STV-001
+  name: CodeRootOnly
+  summary: page attribute (data-route, data-layout, data-access, data-roles, data-feature) below the page root or in a layout
+  legacy: ST-01
+  explain: |
+    Page attributes describe the whole page and are read from its root
+    element only. A layout takes none: the page (or its sitemap block)
+    decides its layout and access.
+  example:
+    bad: |
+      <main><section data-route="/posts"></section></main>
+    good: |
+      <main data-route="/posts"><section></section></main>
+  fix: Move the attribute to the page root, or to the sitemap block.
+  basis: An attribute read from the root only would be silently ignored anywhere else.
+- code: STV-002
+  name: CodeHost
+  summary: attribute on an element that is not its host (data-in off a call or component, data-redirect off an action, ...)
+  legacy: ST-02 TM-25
+  explain: |
+    data-in and data-out go on data-fetch, data-action and data-component
+    elements; data-invalidates and data-redirect on actions; data-link on
+    components; data-nav and data-logout on components in a layout;
+    data-outlet on a <slot>.
+  example:
+    bad: |
+      <main><section data-in='{q: ctx["query"]["q"]}'></section></main>
+    good: |
+      <main><section data-fetch="ListPosts" data-in='{q: ctx["query"]["q"]}'></section></main>
+  fix: Put the attribute on the element the message names.
+  basis: Each attribute is read by the code generated for one kind of element only.
+- code: STV-003
+  retired: true
+  summary: 'retired: action-scoped attributes (data-field, data-on-error, data-outcome) are gone; an action reads its input from data-in'
+  legacy: ST-03 TM-25
+- code: STV-004
+  retired: true
+  summary: 'retired: data-link with data-action; data-link is a component attribute now (STV-002)'
+  legacy: ST-04
+- code: STV-005
+  retired: true
+  summary: 'retired: calls nested in an action; nesting has no meaning, ctx is one per page'
+  legacy: ST-05
+- code: STV-006
+  retired: true
+  summary: 'retired: data-bind, data-each and data-sort-key are gone; components read ctx keys (STV-044)'
+  legacy: ST-06
+- code: STV-007
+  retired: true
+  summary: 'retired: item.* references are gone; components draw lists'
+  legacy: ST-07 TM-30a
+- code: STV-008
+  retired: true
+  summary: 'retired: data-param and data-confirm-input controls are gone; components emit events'
+  legacy: ST-08
+- code: STV-009
+  name: CodeSlot
+  summary: <slot> without data-outlet
+  legacy: ST-09
+  explain: |
+    A layout's <slot> is its outlet, where the page is drawn. A slot
+    without data-outlet means nothing.
+  example:
+    bad: |
+      <main data-layout="app"></main>
+      <!-- layouts/app.html -->
+      <div><slot></slot><slot data-outlet></slot></div>
+    good: |
+      <main data-layout="app"></main>
+      <!-- layouts/app.html -->
+      <div><slot data-outlet></slot></div>
+  fix: Write <slot data-outlet></slot>, or use a skeleton element.
+  basis: A slot that draws nothing is a mistake for the outlet.
+- code: STV-010
+  retired: true
+  summary: 'retired: data-prefill is gone; pass the fetch key to the form component in data-in'
+  legacy: ST-10 TM-54
+- code: STV-011
+  retired: true
+  summary: 'retired: conditions <Op>.x are gone; components decide what to show'
+  legacy: ST-11
+- code: STV-012
+  retired: true
+  summary: 'retired: <search data-for> is gone; a component event writes ctx["query"]'
+  legacy: ST-12
+- code: STV-013
+  retired: true
+  summary: 'retired: data-link-query is gone; data-link passes page paths in the links prop'
+  legacy: ST-13
+- code: STV-014
+  retired: true
+  summary: 'retired: sort headers are gone; a component event writes ctx["query"]["sort"]'
+  legacy: ST-14
+- code: STV-015
+  retired: true
+  summary: 'retired: data-error-field is gone; the action result key carries the error'
+  legacy: ST-15
+- code: STV-016
+  retired: true
+  summary: 'retired: data-on-error is gone; the action result key carries the error'
+  legacy: ST-16
+- code: STV-017
+  retired: true
+  summary: 'retired: data-outcome branches are gone; an action has one data-redirect'
+  legacy: ST-17
+- code: STV-018
+  name: CodeCarry
+  summary: ctx["carry"] written by anything but an action with data-redirect, read in a layout, or read when no redirect to the page carries it
+  legacy: ST-18
+  explain: |
+    ctx["carry"]["name"] passes a value to the next page. Only an action
+    with data-redirect writes it (in its data-out), and the target page
+    reads it. A page that reads a carry name needs an action, somewhere in
+    the site, that redirects to it and writes that name.
+  example:
+    bad: |
+      <main><section data-component="notice" data-in='{email: ctx["carry"]["email"]}'></section></main>
+      <!-- components/notice.yaml -->
+      props:
+        email: {type: string}
+      <!-- components/notice.tsx -->
+      export function Notice() { return null }
+    good: |
+      <main><section data-component="notice" data-in='{email: ctx["carry"]["email"]}'></section></main>
+      <!-- signup.html -->
+      <main>
+        <form data-component="signup-form" data-out='{submit: ctx["signup"]}'></form>
+        <section data-action="SignUp" data-in='ctx["signup"]' data-redirect="page" data-out='{email: ctx["carry"]["email"]}'></section>
+      </main>
+      <!-- components/notice.yaml -->
+      props:
+        email: {type: string}
+      <!-- components/notice.tsx -->
+      export function Notice() { return null }
+      <!-- components/signup-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/signup-form.tsx -->
+      export function SignupForm() { return null }
+  fix: Write the carry name in the data-out of the action that redirects here, or read something else.
+  basis: A carry nobody sends is always empty.
+- code: STV-019
+  retired: true
+  summary: 'retired: data-field is gone; the form component''s event carries the fields'
+  legacy: ST-19
+- code: STV-020
+  retired: true
+  summary: 'retired: data-confirm is gone; the component confirms before it emits its event'
+  legacy: ST-21
+- code: STV-021
+  retired: true
+  summary: 'retired: data-trigger is gone; an action runs on the event key it reads (STV-049)'
+  legacy: ST-22
+- code: STV-022
+  retired: true
+  summary: 'retired: data-min and data-max are gone with data-field'
+  legacy: ST-24
+- code: STV-023
+  retired: true
+  summary: 'retired: radio inputs are gone; components draw inputs'
+  legacy: ST-25
+- code: STV-024
+  name: CodeRolesAccess
+  summary: page has roles (its own or from the sitemap) but its access is not auth
+  legacy: ST-26
+  explain: |
+    Roles are claims of a signed-in user, so a page with roles needs
+    access auth. Both values are the effective ones: the page root's, else
+    its sitemap item's, ancestors' or block's.
+  example:
+    bad: |
+      <main data-roles="admin"></main>
+    good: |
+      <main data-access="auth" data-roles="admin"></main>
+  fix: Write data-access="auth" on the page root or its sitemap item or block.
+  basis: A role check without sign-in can never pass.
+- code: STV-025
+  name: CodeNoTSX
+  summary: component contract has no implementation components/<name>.tsx
+  legacy: ST-30 TM-09
+  explain: |
+    The generator copies components/<name>.tsx into the React project and
+    types it from components/<name>.yaml. A contract without its
+    implementation has nothing to draw.
+  example:
+    bad: |
+      <main><section data-component="post-list"></section></main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: array}
+    good: |
+      <main><section data-component="post-list"></section></main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: array}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+  fix: Write components/<name>.tsx exporting the PascalCase function.
+  basis: The generated project would not compile.
+- code: STV-026
+  retired: true
+  summary: 'retired: data-contract pages are gone; every page is STML with components'
+  legacy: ST-35
+- code: STV-027
+  name: CodeRouteCollision
+  summary: two pages are mounted at the same route (/a/:X and /a/:Y count as one)
+  legacy: ST-40
+  example:
+    bad: |
+      <main data-route="/posts"></main>
+      <!-- posts.html -->
+      <main></main>
+    good: |
+      <main data-route="/all-posts"></main>
+      <!-- posts.html -->
+      <main></main>
+  explain: |
+    A page without data-route is mounted at /<name>. Two pages whose
+    routes match the same URLs cannot both be reached.
+  fix: Give each page its own route.
+  basis: The router would always pick one of the pages.
+- code: STV-028
+  name: CodeRouteParam
+  summary: ctx["route"]["X"] on a page whose route has no segment :X
+  legacy: ST-41 TM-27
+  explain: |
+    ctx["route"] holds the segments of the page's own route. Reading one
+    it does not declare is always empty.
+  example:
+    bad: |
+      <main><section data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}'></section></main>
+    good: |
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}'></section></main>
+  fix: Add the segment to data-route, or read another one.
+  basis: An unknown segment is always empty.
+- code: STV-029
+  name: CodeLinkTarget
+  summary: data-link names no page of the frontend directory
+  legacy: ST-43 TM-31
+  explain: |
+    data-link lists the pages a component links to; the generator passes
+    their paths in the links prop. Each name is a page file.
+  example:
+    bad: |
+      <main><nav data-component="top-links" data-link="home"></nav></main>
+      <!-- components/top-links.yaml -->
+      props: {}
+      <!-- components/top-links.tsx -->
+      export function TopLinks() { return null }
+    good: |
+      <main><nav data-component="top-links" data-link="home"></nav></main>
+      <!-- home.html -->
+      <main></main>
+      <!-- components/top-links.yaml -->
+      props: {}
+      <!-- components/top-links.tsx -->
+      export function TopLinks() { return null }
+  fix: Name a page file of this frontend directory.
+  basis: A link to a page that does not exist is a dead link.
+- code: STV-030
+  name: CodeRedirectSegments
+  summary: data-redirect goes to a page whose route has segments, which a redirect cannot fill
+  legacy: ST-44 TM-32 TM-33
+  explain: |
+    A redirect opens the target page without route values. Values for the
+    next page travel in ctx["carry"].
+  example:
+    bad: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]' data-redirect="post"></section>
+      </main>
+      <!-- post.html -->
+      <main data-route="/posts/:PostID"><article data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}'></article></main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+    good: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]' data-redirect="posts"></section>
+      </main>
+      <!-- posts.html -->
+      <main></main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  fix: Redirect to a page without route segments and pass values in ctx["carry"].
+  basis: The target page would open with empty segments.
+- code: STV-031
+  name: CodeRedirectTarget
+  summary: data-redirect names no page of the frontend directory
+  legacy: ST-45 TM-26 TM-33
+  explain: |
+    data-redirect names the page an action goes to after it succeeds.
+  example:
+    bad: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]' data-redirect="home"></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+    good: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]' data-redirect="home"></section>
+      </main>
+      <!-- home.html -->
+      <main></main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  fix: Name a page file of this frontend directory.
+  basis: A redirect to a missing page goes nowhere.
+- code: STV-032
+  name: CodeOutlet
+  summary: layout has no <slot data-outlet> or more than one
+  legacy: ST-50
+  explain: |
+    A layout draws its page in exactly one place.
+  example:
+    bad: |
+      <main data-layout="app"></main>
+      <!-- layouts/app.html -->
+      <div></div>
+    good: |
+      <main data-layout="app"></main>
+      <!-- layouts/app.html -->
+      <div><slot data-outlet></slot></div>
+  fix: Write one <slot data-outlet></slot> where the page goes.
+  basis: Without an outlet the page is never drawn; with two the router cannot choose.
+- code: STV-033
+  retired: true
+  summary: 'retired: a second data-logout in a layout; data-logout marks a component, which may appear where the layout needs it'
+  legacy: ST-51
+- code: STV-034
+  name: CodeLayoutRef
+  summary: data-layout on a page root or sitemap block names no layouts/<name>.html
+  legacy: ST-52 TM-11 TM-41
+  example:
+    bad: |
+      <main data-layout="app"></main>
+    good: |
+      <main data-layout="app"></main>
+      <!-- layouts/app.html -->
+      <div><slot data-outlet></slot></div>
+  explain: |
+    The layout a page is drawn in comes from its root or its sitemap
+    block and must be a file of layouts/.
+  fix: Name a file of layouts/.
+  basis: A missing layout would leave the page undrawn.
+- code: STV-035
+  retired: true
+  summary: 'retired: data-nav no longer declares a menu; it marks the component that draws the sitemap menu'
+  legacy: ST-53 TM-44
+- code: STV-036
+  retired: true
+  summary: 'retired: data-nav takes no value; the menu comes from sitemap.html'
+  legacy: ST-54 TM-36
+- code: STV-037
+  name: CodeSitemapPage
+  summary: sitemap.html data-page names no page of the frontend directory
+  legacy: ST-60 TM-39
+  example:
+    bad: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="home">Home</li></ul></nav>
+    good: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="page">Home</li></ul></nav>
+  explain: |
+    A sitemap item names a page file; its place gives the page its layout
+    and access.
+  fix: Name a page file of this frontend directory.
+  basis: A menu entry to a missing page is a dead link.
+- code: STV-038
+  name: CodeSitemapItem
+  summary: sitemap.html item with both data-page and <a href>, data-index or data-menu without data-page, or neither page, link nor group
+  legacy: ST-61 TM-39 TM-42
+  explain: |
+    An item is a page (data-page), an external link (<a href>) or a group
+    (its label and a <ul> of items). data-index and data-menu describe a
+    page item.
+  example:
+    bad: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-index>Home</li></ul></nav>
+    good: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="page" data-index>Home</li></ul></nav>
+  fix: Make the item one of a page, a link or a group.
+  basis: The menu generator needs to know what each item opens.
+- code: STV-039
+  name: CodeSitemapDuplicate
+  summary: sitemap.html lists the same page twice
+  legacy: ST-62 TM-40
+  example:
+    bad: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="page">Home</li><li data-page="page">Start</li></ul></nav>
+    good: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="page">Home</li></ul></nav>
+  explain: |
+    A page's place in the sitemap decides its layout and access, so it has
+    one place.
+  fix: List each page once.
+  basis: Two places could give the page two layouts or two accesses.
+- code: STV-040
+  name: CodeSitemapIndex
+  summary: second data-index among the data-entry blocks or among the other blocks, or an index page with route segments
+  legacy: ST-63 TM-42
+  explain: |
+    The data-index page of the data-entry blocks is the first screen
+    before sign-in; the data-index page of the other blocks is the first
+    screen after sign-in. Each is one page, opened without route values.
+  example:
+    bad: |
+      <main></main>
+      <!-- about.html -->
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="page" data-index>Home</li><li data-page="about" data-index>About</li></ul></nav>
+    good: |
+      <main></main>
+      <!-- about.html -->
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li data-page="page" data-index>Home</li><li data-page="about">About</li></ul></nav>
+  fix: Keep data-index on one page without route segments.
+  basis: / goes to exactly one first screen for each sign-in state.
+- code: STV-041
+  retired: true
+  summary: 'retired: dynamic sitemap menus are gone; components draw them'
+  legacy: ST-64 TM-48 TM-30
+- code: STV-042
+  retired: true
+  summary: 'retired: the page root''s data-access now wins over the sitemap (ParseDir resolves it)'
+  legacy: ST-66
+- code: STV-043
+  retired: true
+  summary: 'retired: data-crumb-field is gone; components draw breadcrumbs'
+  legacy: ST-67 TM-50
+- code: STV-044
+  name: CodeUnwrittenKey
+  summary: ctx key is read but nothing in the page (or layout) writes it
+  explain: |
+    A key that is not reserved is written by the data-out of an element
+    of the same page (or layout): a fetch or action (a response key) or a
+    component (an event key). Document order does not matter.
+  example:
+    bad: |
+      <main><article data-component="post-view" data-in='{post: ctx["post"]}'></article></main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+    good: |
+      <main data-route="/posts/:PostID">
+        <article data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}' data-out='ctx["post"]'></article>
+        <article data-component="post-view" data-in='{post: ctx["post"]}'></article>
+      </main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+  fix: Write the key with the data-out of a fetch, action or component, or read a reserved key.
+  basis: A key nobody writes is always empty.
+- code: STV-045
+  name: CodeWritePath
+  summary: data-out writes a path it may not (two key levels, a whole reserved key, or a reserved key outside its exception)
+  explain: |
+    A write names one key, ctx["k"]. Reserved keys are read-only except
+    ctx["query"]["name"] (component events), ctx["session"]["field"]
+    (action data-out) and ctx["carry"]["name"] (STV-018); they are written
+    one field at a time.
+  example:
+    bad: |
+      <main>
+        <section data-fetch="GetStats" data-out='{total: ctx["stats"]["total"]}'></section>
+        <section data-component="stat-card" data-in='{value: ctx["stats"]["total"]}'></section>
+      </main>
+      <!-- components/stat-card.yaml -->
+      props:
+        value: {type: integer}
+      <!-- components/stat-card.tsx -->
+      export function StatCard() { return null }
+    good: |
+      <main>
+        <section data-fetch="GetStats" data-out='{total: ctx["total"]}'></section>
+        <section data-component="stat-card" data-in='{value: ctx["total"]}'></section>
+      </main>
+      <!-- components/stat-card.yaml -->
+      props:
+        value: {type: integer}
+      <!-- components/stat-card.tsx -->
+      export function StatCard() { return null }
+  fix: Write to one key, or to the reserved field the element may write.
+  basis: Each key has one owner and one state; a path inside a key or a reserved key has none.
+- code: STV-046
+  name: CodeReservedRead
+  summary: reserved key read the wrong way (ctx["session"], ctx["route"] in a layout, or a whole reserved key)
+  explain: |
+    Reserved keys are read one field at a time. ctx["session"] is
+    write-only (the generated client keeps the tokens); a layout has no
+    route segments.
+  example:
+    bad: |
+      <main><header data-component="user-badge" data-in='{name: ctx["session"]["token"]}'></header></main>
+      <!-- components/user-badge.yaml -->
+      props:
+        name: {type: string}
+      <!-- components/user-badge.tsx -->
+      export function UserBadge() { return null }
+    good: |
+      <main><header data-component="user-badge" data-in='{name: ctx["current-claim"]["name"]}'></header></main>
+      <!-- components/user-badge.yaml -->
+      props:
+        name: {type: string}
+      <!-- components/user-badge.tsx -->
+      export function UserBadge() { return null }
+  fix: Read one field; read the signed-in user from ctx["current-claim"]; read route segments in the page.
+  basis: These reads have no value in the generated code.
+- code: STV-047
+  name: CodeSharedKey
+  summary: response key written by more than one element
+  explain: |
+    A key written by a fetch or action holds that call's value and state
+    (pending, error). A second writer would mix two calls in one key. To
+    refresh a fetch after an action, list the fetch op in
+    data-invalidates.
+  example:
+    bad: |
+      <main data-route="/posts/:PostID">
+        <article data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}' data-out='ctx["post"]'></article>
+        <article data-component="post-view" data-in='{post: ctx["post"]}'></article>
+        <form data-component="post-form" data-out='{submit: ctx["edit"]}'></form>
+        <section data-action="UpdatePost" data-in='{id: ctx["route"]["PostID"], body: ctx["edit"]}' data-out='ctx["post"]'></section>
+      </main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      required: [post]
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+    good: |
+      <main data-route="/posts/:PostID">
+        <article data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}' data-out='ctx["post"]'></article>
+        <article data-component="post-view" data-in='{post: ctx["post"]}'></article>
+        <form data-component="post-form" data-out='{submit: ctx["edit"]}'></form>
+        <section data-action="UpdatePost" data-in='{id: ctx["route"]["PostID"], body: ctx["edit"]}' data-invalidates="GetPost"></section>
+      </main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      required: [post]
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  fix: Give the action result its own key, or refresh the fetch with data-invalidates.
+  basis: One key holds one call's value, pending state and error.
+- code: STV-048
+  name: CodeEventKey
+  summary: event key (written by components) without exactly one writing component and exactly one reading action
+  explain: |
+    A key written only by components is an event key: a user action. It
+    has one source (a component's data-out) and one reader, the action it
+    runs. In the generated code the event becomes a callback and the key
+    disappears.
+  example:
+    bad: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <article data-component="post-view" data-in='{post: ctx["draft"]}'></article>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+    good: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]'></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  fix: Read the event with one data-action; pass values between components through a response key or ctx["query"].
+  basis: An event is a moment, not a value; only the action it runs can use it.
+- code: STV-049
+  name: CodeActionTrigger
+  summary: action reads no event key or more than one, or its bare data-in is not an event key or names an event its contract does not type as object or $ref
+  explain: |
+    An action runs when a user acts: when the one event key it reads is
+    written by its component. A bare data-in sends that event as the
+    request body, so the component's contract types the event as type:
+    object or a $ref. When the op has no request body, the event only
+    runs the action and is not sent (yongol cross-checks the op).
+    Sign-out is data-logout, not an action.
+  example:
+    bad: |
+      <main><section data-action="MarkAllRead"></section></main>
+    good: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]'></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  fix: Read the event of the button or form component in the action's data-in.
+  basis: Without a trigger an action never runs; with two it is ambiguous which one runs it.
+- code: STV-050
+  name: CodeKeyCycle
+  summary: ctx keys feed themselves with no user event in between
+  explain: |
+    The key graph goes from the keys an element reads to the keys it
+    writes. A cycle that passes an event key is broken by the user; one
+    without would make the calls run forever.
+  example:
+    bad: |
+      <main>
+        <section data-fetch="ListPosts" data-in='{cursor: ctx["list"]["next"]}' data-out='ctx["list"]'></section>
+        <section data-component="post-list" data-in='{posts: ctx["list"]}'></section>
+      </main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: object}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+    good: |
+      <main>
+        <section data-fetch="ListPosts" data-in='{cursor: ctx["query"]["cursor"]}' data-out='ctx["list"]'></section>
+        <section data-component="post-list" data-in='{posts: ctx["list"]}'></section>
+      </main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: object}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+  fix: Let a component event (a user action) start one of the calls, e.g. through ctx["query"].
+  basis: A fetch that changes its own input refetches without end.
+- code: STV-051
+  name: CodeInvalidates
+  summary: data-invalidates names an op no data-fetch of the site reads
+  explain: |
+    data-invalidates lists the fetches an action's success makes stale;
+    the generated code refetches them. Each name is the op of a data-fetch
+    somewhere in the site.
+  example:
+    bad: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]' data-invalidates="ListPosts"></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+    good: |
+      <main>
+        <section data-fetch="ListPosts"></section>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]' data-invalidates="ListPosts"></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  fix: Name the op of a data-fetch whose result the action changes.
+  basis: Invalidating a query nobody makes does nothing.
+- code: STV-052
+  name: CodeNoContract
+  summary: data-component names a component without components/<name>.yaml
+  explain: |
+    Every component has a contract: the props it takes (its data-in
+    names) and the events it emits (its data-out names). The generator
+    types the component from it.
+  example:
+    bad: |
+      <main><section data-component="post-list"></section></main>
+    good: |
+      <main><section data-component="post-list"></section></main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: array}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+  fix: Write components/<name>.yaml with props, required and events.
+  basis: Without a contract the component's props and events cannot be checked or typed.
+- code: STV-053
+  name: CodeUnknownProp
+  summary: component data-in names a prop its contract does not list
+  example:
+    bad: |
+      <main><header data-component="page-title" data-in='{text: "Posts"}'></header></main>
+      <!-- components/page-title.yaml -->
+      props:
+        title: {type: string}
+      <!-- components/page-title.tsx -->
+      export function PageTitle() { return null }
+    good: |
+      <main><header data-component="page-title" data-in='{title: "Posts"}'></header></main>
+      <!-- components/page-title.yaml -->
+      props:
+        title: {type: string}
+      <!-- components/page-title.tsx -->
+      export function PageTitle() { return null }
+  explain: |
+    A component's data-in names are its props, listed in the contract.
+  fix: Add the prop to the contract, or drop it from data-in.
+  basis: A prop the component does not declare is never read.
+- code: STV-054
+  name: CodeMissingProp
+  summary: component data-in leaves out a prop its contract requires
+  example:
+    bad: |
+      <main><article data-component="post-view"></article></main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      required: [post]
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+    good: |
+      <main><article data-component="post-view" data-in='{post: {title: "Hello"}}'></article></main>
+      <!-- components/post-view.yaml -->
+      props:
+        post: {type: object}
+      required: [post]
+      <!-- components/post-view.tsx -->
+      export function PostView() { return null }
+  explain: |
+    The contract's required props must be passed by every use of the
+    component.
+  fix: Pass the prop in data-in, or make it optional in the contract.
+  basis: The generated props type makes it required; the page would not compile.
+- code: STV-055
+  name: CodeUnknownEvent
+  summary: component data-out names an event its contract does not list
+  example:
+    bad: |
+      <main>
+        <form data-component="post-form" data-out='{save: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]'></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+    good: |
+      <main>
+        <form data-component="post-form" data-out='{submit: ctx["draft"]}'></form>
+        <section data-action="CreatePost" data-in='ctx["draft"]'></section>
+      </main>
+      <!-- components/post-form.yaml -->
+      events:
+        submit: {type: object}
+      <!-- components/post-form.tsx -->
+      export function PostForm() { return null }
+  explain: |
+    A component's data-out names are its events, listed in the contract.
+  fix: Add the event to the contract, or use one it lists.
+  basis: An event the component never emits never runs anything.
+- code: STV-056
+  name: CodeKindConflict
+  summary: element carries more than one of data-fetch, data-action and data-component
+  example:
+    bad: |
+      <main><section data-fetch="ListPosts" data-component="post-list"></section></main>
+    good: |
+      <main><section data-fetch="ListPosts"></section></main>
+  explain: |
+    An element does one thing: a GET call, a non-GET call or a component.
+    The first marker decides its kind; the others are reported.
+  fix: Nest a child element for the second call or component.
+  basis: One element maps to one hook or one component in the generated code.
+
+# Lint (STL-*): advice, does not block generation.
+- code: STL-001
+  retired: true
+  summary: 'retired: <!-- @override --> comments; comments are not read at all now'
+  legacy: ST-P09
+- code: STL-002
+  retired: true
+  summary: 'retired: data-strip-query is gone; a component event writes ctx["query"]'
+  legacy: ST-23
+- code: STL-003
+  retired: true
+  summary: 'retired: data-reason is gone; components are the normal way to draw'
+  legacy: ST-31
+- code: STL-004
+  retired: true
+  summary: 'retired: data-uses is gone; the component contract declares props and events'
+  legacy: ST-32
+- code: STL-005
+  retired: true
+  summary: 'retired: data-contract pages are gone'
+  legacy: ST-36
+- code: STL-006
+  retired: true
+  summary: 'retired: data-contract pages are gone'
+  legacy: ST-37
+- code: STL-007
+  name: CodeSegmentUnread
+  summary: route segment :X is read by no ctx["route"]["X"] on the page
+  legacy: ST-42 TM-28
+  example:
+    bad: |
+      <main data-route="/posts/:PostID"></main>
+    good: |
+      <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}'></section></main>
+  explain: |
+    A segment nothing reads changes the URL but not the page.
+  fix: Read the segment in a data-in, or drop it.
+  basis: An unread segment is usually a missing fetch parameter.
+- code: STL-008
+  name: CodeGroupLabel
+  summary: sitemap.html group item has no label text
+  legacy: ST-65
+  example:
+    bad: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li><ul><li data-page="page">Home</li></ul></li></ul></nav>
+    good: |
+      <main></main>
+      <!-- sitemap.html -->
+      <nav data-sitemap><ul><li>Main<ul><li data-page="page">Home</li></ul></li></ul></nav>
+  explain: |
+    The menu shows a group's label as its heading.
+  fix: Write the label text before the group's <ul>.
+  basis: An empty heading is a menu entry nobody can read.
+- code: STL-009
+  retired: true
+  summary: 'retired: <div> is a plain skeleton element now'
+  legacy: ST-70
+- code: STL-010
+  name: CodeUnusedLayout
+  summary: layout is used by no page (by its root or its sitemap block)
+  legacy: TM-13
+  example:
+    bad: |
+      <main></main>
+      <!-- layouts/app.html -->
+      <div><slot data-outlet></slot></div>
+    good: |
+      <main data-layout="app"></main>
+      <!-- layouts/app.html -->
+      <div><slot data-outlet></slot></div>
+  explain: |
+    A layout no page is drawn in is dead code.
+  fix: Name it in data-layout on a page root or sitemap block, or remove it.
+  basis: Unused layouts drift away from the pages without anyone noticing.
+- code: STL-011
+  retired: true
+  summary: 'retired: the menu is drawn by a data-nav component, not tied to a layout'
+  legacy: TM-51
+- code: STL-012
+  retired: true
+  summary: 'retired: page reachability is not checked; links are component props'
+  legacy: TM-43
+- code: STL-013
+  name: CodeUnreadKey
+  summary: response key is written by a fetch or action but nothing in the page reads it
+  explain: |
+    A response nobody reads is fetched for nothing. Writes to ctx["session"],
+    ctx["carry"] and ctx["query"] are not keys of the page and are not
+    reported.
+  example:
+    bad: |
+      <main><section data-fetch="ListPosts" data-out='ctx["posts"]'></section></main>
+    good: |
+      <main>
+        <section data-fetch="ListPosts" data-out='ctx["posts"]'></section>
+        <section data-component="post-list" data-in='{posts: ctx["posts"]}'></section>
+      </main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: object}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+  fix: Pass the key to a component, or drop the data-out entry.
+  basis: An unread response is wasted traffic and usually a forgotten component.
+- code: STL-014
+  name: CodeUnusedContract
+  summary: component contract is used by no data-component
+  example:
+    bad: |
+      <main></main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: object}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+    good: |
+      <main><section data-component="post-list"></section></main>
+      <!-- components/post-list.yaml -->
+      props:
+        posts: {type: object}
+      <!-- components/post-list.tsx -->
+      export function PostList() { return null }
+  explain: |
+    The generator copies every component; one no page draws is dead code.
+  fix: Use it on a page or layout, or remove the contract and its .tsx.
+  basis: Unused components drift away from the contracts without anyone noticing.

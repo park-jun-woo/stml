@@ -1,0 +1,18 @@
+<!-- 근거: 02-decisions-gozhip.md:97-98 (Dashboard 공실·보증금은 0보다 클 때만, 억·만원, 빈 상태), 02-decisions-gozhip.md:71 (형식: 억·만원), 원본 gozhip/legacy/frontend/admin/src/pages/DashboardPage.tsx:10-80, lib/format.ts:10 (formatKoreanCurrency) -->
+<!-- P2: 보증금 합계는 money.eok(억·만원). 원본은 화면마다 금액 표기가 달랐다(02:220 B.5). -->
+<main data-route="/" data-access="auth">
+  <h1>대시보드</h1>
+  <section data-fetch="ListBuildings">
+    <h2>내 건물</h2>
+    <p data-state="buildings.empty">등록된 건물이 없습니다. 건물을 등록하고 세대와 계약을 관리해보세요.</p>
+    <ul data-each="buildings">
+      <li>
+        <a data-link="building-dashboard" data-link-params="item.id -> BuildingID"><h3 data-bind="name"></h3></a>
+        <span data-bind="building_type" data-format="label"></span>
+        <p data-bind="road_address"></p>
+        <p>세대수 <strong data-bind="total_units"></strong> <span data-state="item.vacant_units > 0">· 공실 <span data-bind="vacant_units"></span></span></p>
+        <p data-state="item.total_deposit > 0">보증금 <span data-bind="total_deposit" data-format="money.eok"></span></p>
+      </li>
+    </ul>
+  </section>
+</main>

@@ -1,0 +1,25 @@
+<!-- 근거: 03-decisions-nisabit.md:151-158 (/me/activity: kind 18종 라벨, 경고 대상 5종·권고 문구, 개수 요약, detail 변환, 빈·로딩 상태, 리드 안 링크), 원본 nisabit/web/src/pages/me/ActivityPage.tsx:11-48,53-110, labels.ts:40-84 -->
+<!-- P3: kind → 한국어 라벨과 톤(경고 5종 = danger)은 중앙 사전(security_event.kind)에 두고 화면은 data-format="label"만 쓴다. 미지정 kind는 사전의 기본 라벨("그 밖의 보안 활동"). -->
+<!-- 표현 못 함: 경고 kind의 행동 권고 문구(hint, labels.ts:43-68)는 P3 사전 칸(label·tone)에 자리가 없다. 사전에 hint 칸을 둘지 결정 필요. -->
+<!-- 표현 못 함: "확인이 필요한 활동 M개"(03:155)는 톤으로 센 파생 값이다. 응답 필드로 내려야 한다(P15). -->
+<main data-route="/me/activity" data-access="auth">
+  <h1>최근 보안 활동</h1>
+  <p>로그인, 비밀번호·이메일·2단계 인증 변경 같은 최근 활동 50개를 최신순으로 보여 드립니다. 모르는 활동이 있으면 <a data-link="security">비밀번호를 바꾸고</a> <a data-link="devices">다른 기기를 모두 로그아웃</a>시키세요.</p>
+  <section data-fetch="ListSecurityEvents">
+    <p data-state="ListSecurityEvents.loading">보안 활동을 불러오는 중…</p>
+    <p data-state="ListSecurityEvents.notfound">보안 활동을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+    <p data-state="items.empty">아직 기록된 보안 활동이 없습니다.</p>
+    <ol data-each="items">
+      <li>
+        <p data-bind="kind" data-format="label"></p>
+        <p data-state="item.detail = password || item.detail = google">로그인 방법: <span data-bind="detail" data-format="label"></span></p>
+        <p data-state="item.detail && item.detail != password && item.detail != google" data-bind="detail"></p>
+        <p>
+          <time data-bind="created_at" data-format="datetime"></time>
+          <span data-state="item.ip">IP 주소 <span data-bind="ip"></span></span>
+          <span data-bind="browser"></span> <span data-bind="os"></span>
+        </p>
+      </li>
+    </ol>
+  </section>
+</main>

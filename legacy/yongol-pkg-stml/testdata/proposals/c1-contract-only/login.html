@@ -1,0 +1,11 @@
+<!-- 근거: 03-decisions-nisabit.md:12,14 (GuestOnly), 03-decisions-nisabit.md:42-48 (/login API·매핑·검증·이동·오류), 원본 nisabit/web/src/pages/LoginPage.tsx:32-35,64-94 -->
+<!-- 계약 전용: Login{email, password}의 두 필드, 토큰 저장(capture), 401·400 문구 자리만 선언한다. 문구는 손 React에 남는다. -->
+<!-- MFA 분기(03:46, mfa_required → 2단계)는 결과 분기 자료 p6-outcomes/login.html에서 다룬다. -->
+<main data-route="/login" data-access="guest" data-contract="LoginPage">
+  <form data-action="Login" data-capture="access_token -> auth.token, refresh_token -> auth.refresh" data-redirect="/">
+    <input type="email" data-field="email" autocomplete="email">
+    <input type="password" data-field="password" autocomplete="current-password">
+    <output data-on-error="401"></output>
+    <output data-on-error="400"></output>
+  </form>
+</main>

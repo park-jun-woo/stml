@@ -1,0 +1,27 @@
+<!-- 근거: 03-decisions-nisabit.md:54-59 (로그인 MFA: totp/backup 두 op, 모드 전환, 401 횟수, 오류 문구, 성공 이동·재시작), 원본 nisabit/web/src/pages/LoginMfaStep.tsx:30-175 -->
+<!-- P6 받는 쪽: carry.mfa_token을 두 op의 인자로 읽는다. 모드 전환(03:55)은 두 action을 나란히 두고 <details>로 접는다. -->
+<!-- 오탐 후보: 두 action이 같은 본문 필드 code를 갖는다(VerifyLoginTotp·VerifyLoginBackupCode, 둘 다 MfaVerifyRequest). 옛 ST-20(레거시 TM-52, lint)이 "같은 최상위 필드가 두 action에"를 냈으나 이 화면 때문에 은퇴했다(모드 전환 화면에서는 정당하다). -->
+<!-- 표현 못 함: 401을 화면이 세어 5회·5분이면 "처음부터 다시 로그인" 화면(03:57)은 클라이언트 계수라 어휘가 없다. -->
+<main data-route="/login/mfa" data-access="guest">
+  <h1>2단계 인증</h1>
+  <form data-action="VerifyLoginTotp" data-param-mfa_token="carry.mfa_token" data-capture="access_token -> auth.token, refresh_token -> auth.refresh" data-redirect="/">
+    <p>이 계정은 2단계 인증을 씁니다. 휴대폰 인증 앱에 보이는 6자리 코드를 입력하세요.</p>
+    <label>인증 코드 <input data-field="code" autocomplete="one-time-code"></label>
+    <p data-on-error="401" data-error-field="code">코드가 맞지 않습니다. 인증 앱에 지금 보이는 코드를 입력하세요.</p>
+    <p data-on-error="400" data-error-field="code">코드는 숫자 6자리입니다.</p>
+    <p data-on-error="429"></p>
+    <button type="submit">로그인</button>
+  </form>
+  <details>
+    <summary>백업 코드 쓰기</summary>
+    <form data-action="VerifyLoginBackupCode" data-param-mfa_token="carry.mfa_token" data-capture="access_token -> auth.token, refresh_token -> auth.refresh" data-redirect="/">
+      <p>저장해 둔 백업 코드 하나를 입력하세요. 한 번 쓴 백업 코드는 다시 쓸 수 없습니다.</p>
+      <label>백업 코드 <input data-field="code" autocomplete="off" placeholder="abcde-fghij"></label>
+      <p data-on-error="401" data-error-field="code">백업 코드가 맞지 않거나 이미 쓴 코드입니다. 다른 백업 코드를 입력하세요.</p>
+      <p data-on-error="400" data-error-field="code">백업 코드는 xxxxx-xxxxx 꼴의 10자입니다.</p>
+      <p data-on-error="429"></p>
+      <button type="submit">로그인</button>
+    </form>
+  </details>
+  <a data-link="login">처음부터 다시 로그인</a>
+</main>

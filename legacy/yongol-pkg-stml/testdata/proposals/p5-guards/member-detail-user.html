@@ -1,0 +1,24 @@
+<!-- 근거: 02-decisions-gozhip.md:116-118 (MemberDetail 역할별 동작·확인·조건부 2FA), 02-decisions-gozhip.md:204 (B.4 #2 admin 삭제 불가 = 업무 규칙), 원본 gozhip/legacy/frontend/admin/src/pages/members/MemberDetailPage.tsx:40-71,74-95,184-200,277-285 -->
+<!-- P5: 원본은 canDelete = role !== 'admin'을 화면에 박았다(:57-58). 새 어휘에서는 서버 판정(TANGO가 계산한 member.can_delete)을 data-allowed로 참조한다. -->
+<main data-route="/users/:UserID" data-access="auth">
+  <section data-fetch="GetMember" data-param-id="route.UserID">
+    <p data-state="GetMember.notfound">회원을 찾을 수 없습니다</p>
+    <header>
+      <h1>임직원 상세</h1>
+      <a data-link="member-list-users">목록</a>
+      <button data-action="DeleteMember" data-param-id="route.UserID" data-allowed="member.can_delete" data-confirm="이 회원을 삭제하시겠습니까?" data-redirect="member-list-users">삭제</button>
+    </header>
+    <dl>
+      <dt>이름</dt>
+      <dd data-bind="member.name"></dd>
+      <dt>이메일</dt>
+      <dd data-bind="member.email"></dd>
+      <dt>연락처</dt>
+      <dd data-bind="member.phone" data-format="phone"></dd>
+      <dt>2FA</dt>
+      <dd><span data-state="member.totp_verified_at">설정됨</span><span data-state="!member.totp_verified_at">미설정</span></dd>
+      <dt>최종 수정일</dt>
+      <dd><time data-bind="member.updated_at" data-format="date"></time></dd>
+    </dl>
+  </section>
+</main>

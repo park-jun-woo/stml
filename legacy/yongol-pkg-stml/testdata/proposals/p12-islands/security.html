@@ -1,0 +1,18 @@
+<!-- 근거: 03-decisions-nisabit.md:121 (꺼짐: "켜기"), 03-decisions-nisabit.md:123 (MFA 켜기: 재인증 → StartTotpEnrollment → QR/키 패널 → ConfirmTotpEnrollment → 백업 코드 패널), 원본 nisabit/web/src/pages/me/MfaSection.tsx:45-65,146-179,197-209 -->
+<!-- P12+P6: 원본은 한 섹션 안 단계 전환이다. 새 어휘에서는 단계를 페이지로 나누고 응답 값(otpauth_uri, secret)을 data-carry로 넘긴다. QR·복사는 받는 페이지의 아일랜드. -->
+<main data-route="/me/security" data-access="auth">
+  <h1>로그인과 보안</h1>
+  <section data-fetch="GetMfaStatus">
+    <h2>2단계 인증</h2>
+    <form data-action="StartTotpEnrollment" data-state="!totp_enabled" data-reauth data-redirect="security-mfa-enroll" data-carry="otpauth_uri secret">
+      <p>지금은 비밀번호(또는 Google)만으로 로그인합니다.</p>
+      <p data-on-error="409">이미 켜져 있습니다.</p>
+      <button type="submit">2단계 인증 켜기</button>
+    </form>
+    <form data-action="RegenerateBackupCodes" data-state="totp_enabled" data-reauth data-redirect="security-backup-codes" data-carry="backup_codes">
+      <p data-on-error="409">2단계 인증이 꺼져 있습니다.</p>
+      <button type="submit">백업 코드 다시 만들기</button>
+    </form>
+  </section>
+  <a data-link="data">데이터와 계정</a>
+</main>

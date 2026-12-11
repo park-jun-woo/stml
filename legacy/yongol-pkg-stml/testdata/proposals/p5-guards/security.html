@@ -1,0 +1,68 @@
+<!-- 근거: 03-decisions-nisabit.md:115-122 (/me/security 조건: has_password, MFA 켜짐·꺼짐, 백업 코드 ≤3), 03-decisions-nisabit.md:133-138 (연결된 계정 조건: 비밀번호 없음이면 해제 숨김, googleEnabled), 03-decisions-nisabit.md:33 (VITE_GOOGLE_CLIENT_ID → env 플래그), 원본 nisabit/web/src/pages/me/SecurityPage.tsx:12-16, MfaSection.tsx:188-249, ConnectedAccountsSection.tsx:112-163 -->
+<!-- P5: 같은 페이지의 다른 fetch 응답(<Op>.x), 공개 플래그(env.x), 숫자 비교(backup_codes_remaining <= 3)를 조건에 쓴다. -->
+<!-- 원본은 GetMe를 AccountLayout에서 한 번 받아 5화면이 나눠 쓴다(03:91). 레이아웃에는 data-fetch가 없어 이 페이지가 GetMe를 다시 선언한다. -->
+<!-- MFA 켜기(재인증 → QR → 코드 확인 → 백업 코드, 03:123)는 p12-islands/security-mfa-enroll.html. -->
+<main data-route="/me/security" data-access="auth">
+  <h1>로그인과 보안</h1>
+  <section data-fetch="GetMe">
+    <section data-state="has_password">
+      <h2>비밀번호 바꾸기</h2>
+      <form data-action="ChangePassword" data-capture="access_token -> auth.token, refresh_token -> auth.refresh">
+        <label>현재 비밀번호 <input type="password" data-field="current_password" autocomplete="current-password"></label>
+        <label>새 비밀번호 <input type="password" data-field="new_password" autocomplete="new-password"></label>
+        <p data-on-error="403" data-error-field="current_password">현재 비밀번호가 맞지 않습니다.</p>
+        <p data-on-error="400" data-error-field="new_password">비밀번호는 8자 이상 72자 이하로 정해 주세요.</p>
+        <p data-on-error="409">이 계정에는 비밀번호가 없습니다. 아래에서 비밀번호를 설정하세요.</p>
+        <output data-on-success>비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됩니다.</output>
+        <button type="submit">비밀번호 바꾸기</button>
+      </form>
+    </section>
+    <section data-state="!has_password">
+      <h2>비밀번호 설정</h2>
+      <p>지금은 Google로만 로그인합니다. 비밀번호를 정하려면 설정 메일을 받으세요.</p>
+      <form data-action="RequestPasswordReset" data-param-email="me.Email">
+        <output data-on-success>비밀번호 설정 메일을 보냈습니다.</output>
+        <button type="submit">설정 메일 받기</button>
+      </form>
+    </section>
+  </section>
+  <section data-fetch="GetMfaStatus">
+    <h2>2단계 인증</h2>
+    <p data-state="GetMfaStatus.loading">불러오는 중</p>
+    <p data-state="!totp_enabled"><span class="badge-neutral">꺼짐</span> 지금은 비밀번호(또는 Google)만으로 로그인합니다.</p>
+    <section data-state="totp_enabled">
+      <p><span class="badge-success">켜짐</span> <time data-bind="totp_enabled_at" data-format="date"></time>부터 인증 앱으로 2단계 인증을 쓰고 있습니다.</p>
+      <p>남은 백업 코드: <span data-bind="backup_codes_remaining"></span>개</p>
+      <p data-state="backup_codes_remaining = 0">백업 코드가 하나도 남지 않았습니다. 새로 만들어 두세요.</p>
+      <p data-state="backup_codes_remaining > 0 && backup_codes_remaining <= 3">백업 코드가 얼마 남지 않았습니다. 새로 만들어 두세요.</p>
+      <button data-action="DisableTotp" data-reauth data-invalidates="GetMfaStatus GetMe">2단계 인증 끄기</button>
+    </section>
+  </section>
+  <section data-fetch="ListMyIdentities">
+    <h2>연결된 계정</h2>
+    <ul data-each="items">
+      <li data-state="item.provider = google">
+        <h3>Google <span class="badge-success">연결됨</span></h3>
+        <dl>
+          <dt>Google 계정</dt>
+          <dd data-bind="email"></dd>
+          <dt>연결한 날</dt>
+          <dd><time data-bind="created_at" data-format="date"></time></dd>
+        </dl>
+        <button data-action="UnlinkGoogle" data-state="GetMe.has_password" data-reauth data-invalidates="ListMyIdentities GetMe">
+          Google 연결 해제
+          <span data-on-error="409">비밀번호를 먼저 정해야 연결을 해제할 수 있습니다.</span>
+          <span data-on-error="404" data-treat-as="success"></span>
+        </button>
+        <p data-state="!GetMe.has_password">지금은 Google이 이 계정에 로그인하는 유일한 방법이라 연결을 해제할 수 없습니다.</p>
+      </li>
+    </ul>
+    <p data-state="items.empty && !env.google_enabled">지금은 Google 로그인을 쓸 수 없어 연결할 수 없습니다.</p>
+    <form data-action="LinkGoogle" data-state="items.empty && env.google_enabled" data-reauth data-invalidates="ListMyIdentities">
+      <p>Google 계정을 연결하면 다음부터 Google 버튼으로도 로그인할 수 있습니다.</p>
+      <section data-component="GoogleButton" data-emit="credential -> id_token" data-reason="Google Identity Services 스크립트가 그리는 외부 버튼"></section>
+      <p data-on-error="409">이 Google 계정은 다른 계정에 연결되어 있거나 이미 연결되어 있습니다.</p>
+      <p data-on-error="400 401">Google 버튼을 다시 눌러 주세요.</p>
+    </form>
+  </section>
+</main>

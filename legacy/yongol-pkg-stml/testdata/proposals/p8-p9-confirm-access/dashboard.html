@@ -1,0 +1,10 @@
+<!-- 근거: 02-decisions-gozhip.md:97-98 (Dashboard), 원본 gozhip/legacy/frontend/admin/src/pages/DashboardPage.tsx:10-60 -->
+<!-- 2FA 뒤 이동 대상이자 sitemap의 data-index. -->
+<main data-route="/">
+  <h1>대시보드</h1>
+  <section data-fetch="ListBuildings">
+    <ul data-each="buildings">
+      <li><a data-link="building-info" data-link-params="item.id -> BuildingID"><span data-bind="name"></span></a></li>
+    </ul>
+  </section>
+</main>

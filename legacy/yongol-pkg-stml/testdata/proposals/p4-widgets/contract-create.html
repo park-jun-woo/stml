@@ -1,0 +1,44 @@
+<!-- 근거: 02-decisions-gozhip.md:170-172 (ContractCreate 맥락 prefill ?building·?unit_id, 반복 임차인 ≥1·중개사 ≥0·납부일·선불, OCR), 02-decisions-gozhip.md:207 (B.4 #5 임차인 ≥1), 원본 gozhip/legacy/frontend/admin/src/pages/contracts/ContractCreatePage.tsx:20-61,222-395 -->
+<!-- P4: 세대는 ListUnits가 선택지(맥락 ?building을 옵션 인자로), 임차인·중개사는 반복 fieldset(data-min), 날짜는 type=date, 납부 방식은 radio, 특약·메모는 textarea. -->
+<!-- 표현 못 함: 건물 select(:174)는 본문에 가지 않고 세대 선택지만 거르는 보조 입력이다. 옵션 인자의 원천으로 입력값을 쓸 수 없어(data-param-* 원천에 필드 없음) "건물 바꾸면 세대 목록"(02:170)이 안 된다. 여기서는 맥락 query.building만 쓴다. -->
+<!-- 표현 못 함: ?unit_id로 세대 미리 체크(:57-59)는 "쿼리 → 입력 기본값" 어휘가 없다. 기본값(납부일 1, 주차비 0, 선불, 임차인 신분증 ssn, :41-48)은 OpenAPI default로. OCR 자동 입력은 p12-islands. 조건부 이동 3갈래는 p6-outcomes. -->
+<main data-route="/contracts/new" data-access="auth">
+  <h1>계약 등록</h1>
+  <form data-action="CreateContract" data-redirect="contract-detail" data-redirect-params="id -> ContractID" data-invalidates="ListContracts">
+    <label>세대
+      <select data-field="unit_ids" multiple data-options="ListUnits" data-param-building-id="query.building" data-option-value="id" data-option-label="unit_number"></select>
+    </label>
+    <fieldset data-field="tenants" data-min="1">
+      <legend>임차인</legend>
+      <label>이름 <input data-field="name"></label>
+      <label>연락처 <input type="tel" data-field="phone"></label>
+      <label>이메일 <input type="email" data-field="email"></label>
+      <label>신분증 유형 <select data-field="id_type"></select></label>
+      <label>신분증 번호 <input data-field="ssn"></label>
+    </fieldset>
+    <fieldset data-field="brokers" data-min="0">
+      <legend>중개사</legend>
+      <label>이름 <input data-field="name"></label>
+      <label>연락처 <input type="tel" data-field="phone"></label>
+      <label>중개등록번호 <input data-field="broker_registration_number"></label>
+    </fieldset>
+    <fieldset>
+      <legend>계약 조건</legend>
+      <label>보증금(원) <input type="number" data-field="deposit"></label>
+      <label>월세(원) <input type="number" data-field="monthly_rent"></label>
+      <label>계약 시작일 <input type="date" data-field="start_date"></label>
+      <label>계약 종료일 <input type="date" data-field="end_date"></label>
+      <label>퇴거일 <input type="date" data-field="vacate_date"></label>
+      <label>납부일 <input type="number" data-field="payment_day"></label>
+      <label><input type="radio" data-field="payment_type" value="prepaid"> 선불</label>
+      <label><input type="radio" data-field="payment_type" value="postpaid"> 후불</label>
+      <label>관리비(원/월) <input type="number" data-field="maintenance_fee"></label>
+      <label>주차비(원/월) <input type="number" data-field="parking_fee"></label>
+      <label>차량번호 <input data-field="vehicle_number" placeholder="12가 3456"></label>
+    </fieldset>
+    <label>특약사항 <textarea data-field="special_terms" placeholder="특약사항을 입력하세요"></textarea></label>
+    <label>메모 <textarea data-field="memo"></textarea></label>
+    <output data-on-success>계약이 등록되었습니다</output>
+    <button type="submit">등록</button>
+  </form>
+</main>

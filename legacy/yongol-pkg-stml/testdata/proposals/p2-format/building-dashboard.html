@@ -1,0 +1,33 @@
+<!-- 근거: 02-decisions-gozhip.md:150-152 (BuildingDashboard 파생 입주·공실·공실률·보증금 합, 입금 예정 0~7일, tel: 링크), 02-decisions-gozhip.md:214 (B.4 #12), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingDashboardPage.tsx:28-64,80-170 -->
+<!-- P2: 보증금 합 money.eok, 월세·관리비 money, 공실률 percent, 전화 phone. 파생 값(입주·공실 수, 공실률, 입금 예정 세대와 경과 일수)은 P15대로 응답 필드로 받는다(지금 OpenAPI에 없음 — 교차 검사가 요구로 드러낸다). -->
+<!-- 표현 못 함: tel: 링크(02:152)는 href에 응답 값을 넣는 어휘가 없다. 경과 일수에 따른 배지 색 3단계(02:151)는 조건별 class 분기로만 쓸 수 있다. -->
+<main data-route="/buildings/:BuildingID/dashboard" data-access="auth">
+  <section data-fetch="GetBuilding" data-param-building-id="route.BuildingID">
+    <p data-state="GetBuilding.notfound">건물을 찾을 수 없습니다</p>
+    <h1 data-bind="name"></h1>
+    <dl>
+      <dt>전체 세대</dt>
+      <dd><span data-bind="total_units"></span> <small>입주 <span data-bind="occupied_units"></span>세대</small></dd>
+      <dt>공실</dt>
+      <dd><span data-bind="vacant_units"></span> <small>공실률 <span data-bind="vacancy_rate" data-format="percent"></span></small></dd>
+      <dt>보증금</dt>
+      <dd><span data-state="total_deposit > 0" data-bind="total_deposit" data-format="money.eok"></span><span data-state="total_deposit = 0">-</span></dd>
+    </dl>
+  </section>
+  <section data-fetch="ListUnits" data-param-building-id="route.BuildingID" data-param-payment_due_within="7">
+    <h2>입금 예정</h2>
+    <p data-state="units.empty">7일 안에 입금일인 세대가 없습니다</p>
+    <ul data-each="units">
+      <li>
+        <strong><span data-bind="payment_day"></span>일</strong>
+        <span data-bind="unit_number"></span> <span data-bind="tenant_name"></span>
+        <span data-state="item.monthly_rent">월세 <span data-bind="monthly_rent" data-format="money"></span></span>
+        <span data-state="item.maintenance_fee">+ 관리비 <span data-bind="maintenance_fee" data-format="money"></span></span>
+        <span data-state="item.days_past = 0" class="badge-info">오늘</span>
+        <span data-state="item.days_past > 0 && item.days_past <= 3" class="badge-warning"><span data-bind="days_past"></span>일 경과</span>
+        <span data-state="item.days_past > 3" class="badge-danger"><span data-bind="days_past"></span>일 경과</span>
+        <span data-bind="tenant_phone" data-format="phone"></span>
+      </li>
+    </ul>
+  </section>
+</main>

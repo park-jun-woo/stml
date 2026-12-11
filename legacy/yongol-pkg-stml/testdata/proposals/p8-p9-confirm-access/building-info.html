@@ -1,0 +1,12 @@
+<!-- 근거: 02-decisions-gozhip.md:147 (BuildingDetail 확인 "세대와 계약도 함께 삭제"), 02-decisions-gozhip.md:212 (B.4 #10 하위 연쇄 삭제는 안내만), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingDetailPage.tsx:185-222 -->
+<!-- P8: 단순 문구 확인은 action 요소의 data-confirm. 원본 ConfirmModal의 제목·버튼 글은 생성기 몫. -->
+<main data-route="/buildings/:BuildingID/info">
+  <section data-fetch="GetBuilding" data-param-building-id="route.BuildingID">
+    <h1 data-bind="name"></h1>
+  </section>
+  <section>
+    <h2>Dangerous Zone</h2>
+    <p>건물을 삭제하면 관련된 세대와 계약 정보도 함께 삭제됩니다.</p>
+    <button data-action="DeleteBuilding" data-param-building-id="route.BuildingID" data-confirm="이 건물을 삭제하시겠습니까? 관련된 세대와 계약 정보도 함께 삭제됩니다." data-redirect="dashboard" data-invalidates="ListBuildings">건물 삭제</button>
+  </section>
+</main>

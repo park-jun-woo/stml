@@ -1,0 +1,37 @@
+<!-- 근거: 03-decisions-nisabit.md:102-110 (/me 요약·이메일 인증 안내 조건·이름 바꾸기), 원본 nisabit/web/src/pages/me/ProfilePage.tsx:13, ProfileSummary.tsx:17-67, EmailVerificationCallout.tsx:18-45, NameSection.tsx:13-31 -->
+<!-- P5: 사용자 상태(email_verified·has_password·mfa_enabled)에 따른 표시를 응답 필드 조건으로 쓴다. -->
+<!-- 표현 못 함: 보낸 뒤 버튼 문구 "다시 보내기"(03:107)는 화면 안 상태라 조건 원천이 없다. -->
+<main data-route="/me" data-access="auth">
+  <h1>개인 정보</h1>
+  <section data-fetch="GetMe">
+    <section data-state="!email_verified">
+      <h2>이메일 주소를 인증해 주세요</h2>
+      <form data-action="RequestEmailVerification" data-invalidates="GetMe">
+        <p data-on-error="409" data-treat-as="success">이미 인증된 주소입니다.</p>
+        <output data-on-success>인증 메일을 보냈습니다. 메일의 링크를 눌러 주세요.</output>
+        <button type="submit">인증 메일 보내기</button>
+      </form>
+    </section>
+    <dl>
+      <dt>이메일</dt>
+      <dd data-bind="email"></dd>
+      <dt>이름</dt>
+      <dd data-bind="display_name"></dd>
+      <dt>이메일 인증</dt>
+      <dd><span data-state="email_verified">인증됨</span><span data-state="!email_verified">인증 전</span></dd>
+      <dt>비밀번호 로그인</dt>
+      <dd><span data-state="has_password">사용</span><span data-state="!has_password">사용 안 함</span></dd>
+      <dt>2단계 인증</dt>
+      <dd><span data-state="mfa_enabled">켜짐</span><span data-state="!mfa_enabled">꺼짐</span></dd>
+      <dt>가입일</dt>
+      <dd><time data-bind="created_at" data-format="date"></time></dd>
+    </dl>
+    <form data-action="UpdateMe" data-prefill="GetMe" data-invalidates="GetMe">
+      <label>이름 <input data-field="display_name" autocomplete="name"></label>
+      <p data-on-error="400" data-error-field="display_name">이름은 1자 이상 100자 이하로 적어 주세요.</p>
+      <output data-on-success>이름을 바꿨습니다.</output>
+      <button type="submit">저장</button>
+    </form>
+  </section>
+  <a data-link="security">로그인과 보안</a>
+</main>

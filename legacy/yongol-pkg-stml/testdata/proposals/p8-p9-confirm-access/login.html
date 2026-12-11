@@ -1,0 +1,13 @@
+<!-- 근거: 02-decisions-gozhip.md:29 (1세대 login.html: 응답에 따라 /2fa/setup·/2fa/verify로 갈리는 이동 불가), 02-decisions-gozhip.md:79-81 (Login op·분기 이동·대기 토큰 저장·오류), 02-decisions-gozhip.md:89 (pending token으로 호출), 2026-12-04-stml-gap-analysis.md:345 (P9: data-capture="… -> auth.pending" 싱크), 원본 gozhip/legacy/frontend/admin/src/pages/auth/LoginPage.tsx:15-34, hooks/useAuth.ts:10-27, api/auth.ts:14-33 -->
+<!-- P9: 대기 토큰은 auth.token이 아니라 auth.pending에 담는다(맹점 문서의 "2FA 대기 토큰이 정식 access 토큰" 문제의 프런트 쪽 짝). 접근(guest)은 sitemap.html이 준다. -->
+<main data-route="/login">
+  <h1>로그인</h1>
+  <form data-action="Login" data-capture="totp_pending_token -> auth.pending">
+    <label>이메일 <input type="email" data-field="email" autocomplete="email"></label>
+    <label>비밀번호 <input type="password" data-field="password" autocomplete="current-password"></label>
+    <template data-outcome="requires_setup" data-redirect="two-fa-setup"></template>
+    <template data-outcome="*" data-redirect="two-fa-verify"></template>
+    <p data-on-error>로그인에 실패했습니다</p>
+    <button type="submit">로그인</button>
+  </form>
+</main>

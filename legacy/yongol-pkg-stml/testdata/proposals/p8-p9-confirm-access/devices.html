@@ -1,0 +1,21 @@
+<!-- 근거: 03-decisions-nisabit.md:144-148 (현재 기기는 재인증 없이 Logout, 다른 기기는 재인증+RevokeMySession, RevokeOtherSessions, 작업 뒤 재조회, 404는 성공처럼, 다른 기기 ≥1일 때만 전체 로그아웃), 03-decisions-nisabit.md:95,100 (재인증 대화상자, 작업별 purpose 문구), 원본 nisabit/web/src/pages/me/DevicesPage.tsx:41-97,173-209 -->
+<!-- P8: 개별·전체 로그아웃 모두 data-reauth. 재인증 대화상자의 작업별 안내(purpose, 03:100)는 data-confirm 문구로. -->
+<!-- 표현 못 함: "다른 기기 N곳"(03:148)과 "지금 이 기기"(03:144) 판정은 응답 필드(other_count, is_current)로 내려야 한다. 결과 문구 "끊었습니다 N개"(revoked_count)는 action 응답을 성공 문구에 보일 수 없다(p7의 STV-006 사례와 같다). -->
+<main data-route="/me/devices">
+  <h1>로그인한 기기</h1>
+  <section data-fetch="ListMySessions">
+    <ul data-each="items">
+      <li>
+        <h3><span data-bind="browser"></span>, <span data-bind="os"></span></h3>
+        <button data-action="RevokeMySession" data-state="!item.is_current" data-param-id="item.id" data-reauth data-confirm="이 기기를 로그아웃시킵니다. 그 기기에서 다시 쓰려면 다시 로그인해야 합니다." data-invalidates="ListMySessions">
+          로그아웃
+          <span data-on-error="404" data-treat-as="success">그 기기는 이미 로그아웃되어 있습니다.</span>
+        </button>
+      </li>
+    </ul>
+    <section data-state="other_count > 0">
+      <h2>다른 기기 모두 로그아웃</h2>
+      <button data-action="RevokeOtherSessions" data-reauth data-confirm="이 브라우저만 남기고 다른 기기에서 모두 로그아웃시킵니다." data-invalidates="ListMySessions">다른 기기 모두 로그아웃</button>
+    </section>
+  </section>
+</main>

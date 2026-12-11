@@ -1,0 +1,18 @@
+<!-- 근거: 02-decisions-gozhip.md:173 (ContractCreate 조건부 이동 3갈래), 02-decisions-gozhip.md:170 (맥락 ?building·?unit_id), 02-decisions-gozhip.md:68 (토스트), 원본 gozhip/legacy/frontend/admin/src/pages/contracts/ContractCreatePage.tsx:131-147 -->
+<!-- P6: 원본 이동은 (1) ?building과 ?unit_id가 있으면 그 세대 계약 화면 (2) ?building이 있고 세대 1개를 골랐으면 그 세대 계약 화면 (3) 아니면 새 계약 상세. -->
+<!-- 오탐 후보: (1)의 대상 경로 값이 맥락 쿼리(query.building, query.unit_id)인데 data-redirect-params 원천은 응답 필드와 route.*만 받는다(STP-007). data-link-params와 달리 query.*를 못 쓴다. -->
+<!-- 표현 못 함: (2)의 "고른 세대가 1개"는 입력값 개수에 대한 판정이라 결과 조건으로 못 쓴다(응답이 unit_id를 돌려주면 응답 조건으로 바꿀 수 있다). -->
+<main data-route="/contracts/new" data-access="auth">
+  <h1>계약 등록</h1>
+  <form data-action="CreateContract" data-invalidates="ListContracts">
+    <label>세대 <select data-field="unit_ids" multiple data-options="ListUnits" data-param-building-id="query.building" data-option-value="id" data-option-label="unit_number"></select></label>
+    <label>보증금(원) <input type="number" data-field="deposit"></label>
+    <label>계약 시작일 <input type="date" data-field="start_date"></label>
+    <label>계약 종료일 <input type="date" data-field="end_date"></label>
+    <template data-outcome="query.building && query.unit_id" data-redirect="unit-contracts" data-redirect-params="query.building -> BuildingID, query.unit_id -> UnitID"></template>
+    <template data-outcome="*" data-redirect="contract-detail" data-redirect-params="id -> ContractID"></template>
+    <output data-on-success>계약이 등록되었습니다</output>
+    <p data-on-error>등록에 실패했습니다</p>
+    <button type="submit">등록</button>
+  </form>
+</main>

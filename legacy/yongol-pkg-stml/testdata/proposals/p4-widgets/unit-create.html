@@ -1,0 +1,26 @@
+<!-- 근거: 02-decisions-gozhip.md:193-195 (UnitCreate 파생 층 옵션, 임대사업자번호가 있어야 등록임대 체크, 희망조건 반복·빈 행 버림), 02-decisions-gozhip.md:211 (B.4 #9), 원본 gozhip/legacy/frontend/admin/src/pages/units/UnitCreatePage.tsx:15-26,36-99,108-194 -->
+<!-- P4: 희망조건은 반복 fieldset(data-min="0"), 면적·방 수는 number, 메모 textarea. -->
+<!-- 오탐 후보: 등록임대 체크박스는 건물 응답(GetBuilding.rental_business_reg_number)이 있어야 켤 수 있다(:128). 칸 하나의 활성 조건인데 data-enabled-when은 data-action 요소에만 놓인다(STV-002). -->
+<!-- 표현 못 함: 층 선택지(total_floors→1→지하, :15-26)는 응답에서 만든 파생 선택지다. 응답 필드(floor_options)로 내리거나 OpenAPI가 정할 일. 여기서는 number 입력. 둘 다 0인 희망조건 행 버리기(:57-60)는 구현. -->
+<main data-route="/buildings/:BuildingID/units/new" data-access="auth">
+  <section data-fetch="GetBuilding" data-param-building-id="route.BuildingID">
+    <h1><span data-bind="name"></span> 세대 등록</h1>
+  </section>
+  <form data-action="CreateUnit" data-param-building-id="route.BuildingID" data-redirect="unit-info" data-redirect-params="route.BuildingID -> BuildingID, id -> UnitID" data-invalidates="ListUnits">
+    <label>층 <input type="number" data-field="floor"></label>
+    <label>호실명 <input data-field="unit_number" placeholder="예: 401"></label>
+    <label>전용면적(m²) <input type="number" data-field="area_sqm"></label>
+    <label>공용면적(m²) <input type="number" data-field="supply_area_sqm"></label>
+    <label>방 수 <input type="number" data-field="room_count"></label>
+    <label>화장실 수 <input type="number" data-field="bathroom_count"></label>
+    <label><input type="checkbox" data-field="is_registered_rental" data-enabled-when="GetBuilding.rental_business_reg_number"> 등록임대주택</label>
+    <fieldset data-field="desired_conditions" data-min="0">
+      <legend>희망조건</legend>
+      <label>보증금(원) <input type="number" data-field="deposit"></label>
+      <label>월세(원) <input type="number" data-field="monthly_rent"></label>
+    </fieldset>
+    <label>메모 <textarea data-field="memo"></textarea></label>
+    <output data-on-success>세대가 등록되었습니다</output>
+    <button type="submit">등록</button>
+  </form>
+</main>

@@ -1,0 +1,12 @@
+<!-- 근거: 02-decisions-gozhip.md:28 (1세대 totp-verify.html:5-7 코드 입력 필드조차 없음, pending token·TOTP/백업 전환 없음), 02-decisions-gozhip.md:90 (TwoFAVerify TOTP 6자리 ↔ 백업 코드 8자리), 원본 gozhip/legacy/frontend/admin/src/pages/auth/TwoFAVerifyPage.tsx:12-104, App.tsx:88 -->
+<!-- P9: 대기 토큰이 없으면 /login으로(PendingRoute) = sitemap.html의 pending:mfa. 성공하면 정식 토큰을 auth.token에 담는다. -->
+<!-- 원본은 TOTP와 백업 코드를 같은 op·같은 필드 code로 보낸다(입력 칸 하나, 라벨만 바뀜). -->
+<main data-route="/2fa/verify">
+  <h1>2단계 인증</h1>
+  <form data-action="VerifyTOTPLogin" data-capture="access_token -> auth.token" data-redirect="dashboard">
+    <label>인증 코드 또는 백업 코드 <input data-field="code" autocomplete="one-time-code"></label>
+    <p data-on-error>인증에 실패했습니다</p>
+    <button type="submit">확인</button>
+  </form>
+  <a data-link="login">로그인으로 돌아가기</a>
+</main>

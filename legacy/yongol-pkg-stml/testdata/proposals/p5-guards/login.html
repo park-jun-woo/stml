@@ -1,0 +1,12 @@
+<!-- 근거: 03-decisions-nisabit.md:12,42-48 (/login, GuestOnly), 원본 nisabit/web/src/pages/LoginPage.tsx:64-94,96-150 -->
+<!-- 이 자료에서는 verify-email의 "로그인하기" 링크 대상으로만 둔다. 결과 분기는 p6-outcomes/login.html. -->
+<main data-route="/login" data-access="guest">
+  <h1>로그인</h1>
+  <form data-action="Login" data-capture="access_token -> auth.token, refresh_token -> auth.refresh" data-redirect="profile">
+    <label>이메일 <input type="email" data-field="email" autocomplete="email"></label>
+    <label>비밀번호 <input type="password" data-field="password" autocomplete="current-password"></label>
+    <p data-on-error="401">이메일 또는 비밀번호가 맞지 않습니다.</p>
+    <p data-on-error="400">이메일 주소와 비밀번호를 다시 확인해 주세요.</p>
+    <button type="submit">로그인</button>
+  </form>
+</main>

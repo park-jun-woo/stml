@@ -1,0 +1,11 @@
+<!-- 근거: 02-decisions-gozhip.md:60 (/buildings/:id → dashboard), 02-decisions-gozhip.md:170 (D24 ?building 맥락 링크), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingDashboardPage.tsx:18-41 -->
+<!-- 이 자료에서는 목록 링크의 대상과, 계약 목록으로 건물 맥락을 쿼리로 넘기는 링크(data-link-query)만 옮긴다. 파생 지표는 p2-format 자료. -->
+<main data-route="/buildings/:BuildingID/dashboard" data-access="auth">
+  <section data-fetch="GetBuilding" data-param-building-id="route.BuildingID">
+    <h1 data-bind="name"></h1>
+    <p data-bind="road_address"></p>
+  </section>
+  <nav>
+    <a data-link="contract-list" data-link-query="route.BuildingID -> building_id">이 건물의 계약</a>
+  </nav>
+</main>

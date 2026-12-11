@@ -1,0 +1,9 @@
+<!-- 근거: 02-decisions-gozhip.md:192 (UnitContracts), 02-decisions-gozhip.md:173 (계약 생성 뒤 이동 대상), 원본 gozhip/legacy/frontend/admin/src/pages/units/UnitContractsPage.tsx:18-38 -->
+<main data-route="/buildings/:BuildingID/units/:UnitID/contracts" data-access="auth">
+  <a data-link="contract-create" data-link-query="route.BuildingID -> building, route.UnitID -> unit_id">계약 등록</a>
+  <section data-fetch="ListContracts" data-param-unit_id="route.UnitID">
+    <ul data-each="contracts">
+      <li><a data-link="contract-detail" data-link-params="item.id -> ContractID"><span data-bind="tenant_name"></span></a></li>
+    </ul>
+  </section>
+</main>

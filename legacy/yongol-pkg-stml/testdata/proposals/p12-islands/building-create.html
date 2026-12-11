@@ -1,0 +1,33 @@
+<!-- 근거: 02-decisions-gozhip.md:73 (외부 위젯 Daum 우편번호 zonecode·도로명·지번), 02-decisions-gozhip.md:139-145 (BuildingCreate 기본값·중첩 address{}·다단계·반복 그룹·Daum 주소·건축물대장 OCR·옵션·이동), 2026-12-04-stml-gap-analysis.md:381-412 (P12 예: AddressSearch emit), 원본 gozhip/legacy/frontend/admin/src/pages/buildings/BuildingCreatePage.tsx:49-82,113-141,170-171,187-218, lib/daum-postcode.ts:1-45 -->
+<!-- P12: Daum 우편번호(외부 스크립트 팝업)와 건축물대장 OCR(PDF 올려 13칸 채움)은 아일랜드. 아일랜드가 채우는 칸은 data-emit으로 요청 본문 경로에 잇고, 부르는 op는 data-uses로 적는다. -->
+<!-- 표현 못 함: 생성 뒤 owners·rights·bank-accounts를 PUT 3번(02:141)은 한 action이 요청 하나라 어휘가 없다(P14 보류). 기본값(난방 개별·연료 가스·지분 100, 02:139)은 OpenAPI default로. -->
+<main data-route="/buildings/new" data-access="auth">
+  <h1>건물 등록</h1>
+  <form data-action="CreateBuilding" data-redirect="building-info" data-redirect-params="id -> BuildingID" data-invalidates="ListBuildings">
+    <section data-component="BuildingRegisterOcr" data-uses="ParseBuildingRegister" data-emit="name -> name, road_address -> address.road_address, jibun_address -> address.jibun_address, built_year -> built_year, structure -> structure, total_floors -> total_floors, basement_floors -> basement_floors, land_area_sqm -> land_area_sqm, total_area_sqm -> total_area_sqm" data-reason="PDF를 올려 서버 OCR 결과로 여러 칸을 한 번에 채운다(파일 선택·진행 표시)">건축물대장 자동입력</section>
+    <label>건물명 <input data-field="name" placeholder="예: 행복빌라"></label>
+    <fieldset>
+      <legend>건물 유형</legend>
+      <label><input type="radio" data-field="building_type" value="apartment"> 아파트</label>
+      <label><input type="radio" data-field="building_type" value="row_house"> 연립주택</label>
+      <label><input type="radio" data-field="building_type" value="multi_family"> 다세대주택</label>
+      <label><input type="radio" data-field="building_type" value="multi_household"> 다가구주택</label>
+      <label><input type="radio" data-field="building_type" value="other_housing"> 그 밖의 주택</label>
+    </fieldset>
+    <fieldset data-field="address">
+      <legend>주소</legend>
+      <section data-component="AddressSearch" data-emit="zonecode -> postal_code, road_address -> road_address, jibun_address -> jibun_address" data-reason="Daum 우편번호 외부 스크립트 팝업">주소 검색</section>
+      <label>상세주소 <input data-field="detail_address" placeholder="동/호수"></label>
+    </fieldset>
+    <label>준공연도 <input type="number" data-field="built_year" placeholder="예: 2020"></label>
+    <label>구조 <input data-field="structure" placeholder="예: 철근콘크리트"></label>
+    <label>지상 층수 <input type="number" data-field="total_floors"></label>
+    <label>지하 층수 <input type="number" data-field="basement_floors"></label>
+    <label><input type="checkbox" data-field="has_elevator"> 엘리베이터</label>
+    <label>대지면적 (m²) <input type="number" data-field="land_area_sqm"></label>
+    <label>연면적 (m²) <input type="number" data-field="total_area_sqm"></label>
+    <label>메모 <textarea data-field="memo" placeholder="건물에 대한 메모"></textarea></label>
+    <output data-on-success>건물이 등록되었습니다</output>
+    <button type="submit">등록</button>
+  </form>
+</main>

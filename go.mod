@@ -1,6 +1,6 @@
 module github.com/park-jun-woo/stml
 
-go 1.25.0
+go 1.27.4
 
 require (
 	golang.org/x/net v0.51.0
