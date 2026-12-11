@@ -1,5 +1,5 @@
 //ff:type feature=react type=model
-//ff:what Input — React 생성 입력(사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css)
+//ff:what Input — React 생성 입력(사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css, index.html head)
 package react
 
 import "github.com/park-jun-woo/stml"
@@ -13,4 +13,5 @@ type Input struct {
 	Name    string        // npm package name
 	Auth    Auth
 	Style   []byte // the shared style.css; nil when the project has none
+	Head    Head   // what index.html says in <head> beyond the title
 }

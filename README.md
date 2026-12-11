@@ -57,6 +57,18 @@ func Generate(in Input) (map[string][]byte, error) // 상대 경로 → 내용. 
 
 부르는 순서: `ParseDir` → 진단에 check 수준이 없으면(`diagnostic.Generable`) `Check` → 다시 없으면 `react.Generate`.
 
+`react.Input`은 호출자(yongol)가 채운다: 사이트, op 표, OpenAPI 원문, 패키지 이름, 인증 설정, style.css, `Head`. `Head`는 `index.html`의 `<head>`에 넣는 문서 정보다.
+
+| 필드 | 태그 |
+|---|---|
+| `Title` | `<title>`, `og:title`. 비면 `Name` |
+| `Description` | `<meta name="description">`, `og:description`. 비면 없음 |
+| `Icons []HeadLink` | `<link rel href type sizes>`를 이 순서로(파비콘, apple-touch-icon 등). `type`·`sizes`는 비면 뺀다 |
+| `Manifest` | `<link rel="manifest">`. 비면 없음 |
+| `Image *HeadImage` | `og:image`(주소 그대로), `og:image:width`·`og:image:height`, `twitter:card=summary_large_image`. nil이면 없음 |
+
+값은 HTML 이스케이프해 넣는다. 링크가 가리키는 파일(아이콘, 매니페스트, 이미지)은 stml이 만들지 않는다. 호출자가 앱의 `public/`에 넣는다(yongol은 `metadata.logo`·`metadata.images`에서 만든다).
+
 진단 코드는 `STP-NNN`(파싱, check), `STV-NNN`(단독 검사, check), `STL-NNN`(lint)이다. 옛 STML에서 뜻이 남은 코드는 번호를 그대로 쓰고, 뜻이 없어진 코드는 `codes.yaml`에 `retired: true`로 남아 번호를 다시 쓰지 않는다.
 
 ## 개발

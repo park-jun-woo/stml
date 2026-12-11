@@ -1,10 +1,12 @@
 //ff:type feature=react type=model
-//ff:what templateData — 고정 파일 틀에 넣는 값(패키지 이름, style.css 여부, 인증 설정, 공개 op 목록)
+//ff:what templateData — 고정 파일 틀에 넣는 값(패키지 이름, 문서 제목, index.html head, style.css 여부, 인증 설정, 공개 op 목록)
 package react
 
 // templateData is what the fixed templates read.
 type templateData struct {
-	Name         string   // npm package name (also the page title)
+	Name         string   // npm package name
+	Title        string   // <title> and og:title: Head.Title, else Name
+	Head         Head     // the rest of index.html <head>
 	Style        bool     // src/style.css is emitted
 	Store        string   // localStorage | memory
 	AccessKey    string   // storage key of the access token
