@@ -1,6 +1,31 @@
 # STML
 
-STML(SSOT Template Markup Language)은 프런트엔드 화면 배선을 선언하는 SSOT다. HTML 뼈대 요소와 `data-*` 속성으로 페이지·레이아웃·사이트맵을 쓰고, 화면과 OpenAPI op와 React 컴포넌트 사이의 값 흐름을 `ctx` 키로 잇는다. 이 저장소는 STML 문법, 파서, 단독 검사, 진단 코드, React 생성기를 담는다. OpenAPI·style.css·features 교차 검사와 파일 쓰기는 yongol이 한다.
+![버전](https://img.shields.io/badge/version-v1.0.1-blue) ![Go](https://img.shields.io/badge/Go-1.27.4-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**STML은 HTML에 화면의 데이터 흐름을 선언하고 검증하는 Go 라이브러리다.** 어떤 API에서 데이터를 읽고, 어느 컴포넌트에 전달하고, 사용자가 제출하면 무엇을 다시 조회할지 한 문서에 적는다.
+
+STML(SSOT Template Markup Language)은 화면 명세를 읽어 검사하고 React 프로젝트를 메모리에 생성한다. [용골](https://github.com/park-jun-woo/yongol)은 이 결과를 OpenAPI, 스타일, 기능 명세와 교차 검증하고 파일로 저장한다.
+
+## 시작하기
+
+소스를 확인하려면 Go 1.27.4 이상에서 다음 명령을 실행한다.
+
+```sh
+git clone https://github.com/park-jun-woo/stml.git
+cd stml
+GOWORK=off go test ./...
+```
+
+아래 예시에서 게시글 조회 결과는 `ctx["post"]`를 거쳐 화면에 표시된다. 댓글 폼이 제출되면 `CreateComment`가 실행되고 `GetPost`를 다시 조회한다.
+
+```html
+<main data-route="/posts/:PostID">
+  <article data-fetch="GetPost" data-in='{PostID: ctx["route"]["PostID"]}' data-out='ctx["post"]'></article>
+  <article data-component="post-view" data-in='{post: ctx["post"]}'></article>
+  <form data-component="comment-form" data-out='{submit: ctx["comment"]}'></form>
+  <section data-action="CreateComment" data-in='{PostID: ctx["route"]["PostID"], body: ctx["comment"]}' data-invalidates="GetPost"></section>
+</main>
+```
 
 ## 설계
 
@@ -11,15 +36,6 @@ STML(SSOT Template Markup Language)은 프런트엔드 화면 배선을 선언�
 - **action은 이벤트로 실행된다.** action은 컴포넌트가 쓴 이벤트 키를 정확히 하나 읽고, 그 이벤트가 action을 실행한다.
 
 문법 전체는 [GRAMMAR.md](GRAMMAR.md)(한국어)에, 진단 코드는 [codes.yaml](codes.yaml)에 있다.
-
-```html
-<main data-route="/posts/:PostID">
-  <article data-fetch="GetPost" data-in='{PostID: ctx["route"]["PostID"]}' data-out='ctx["post"]'></article>
-  <article data-component="post-view" data-in='{post: ctx["post"]}'></article>
-  <form data-component="comment-form" data-out='{submit: ctx["comment"]}'></form>
-  <section data-action="CreateComment" data-in='{PostID: ctx["route"]["PostID"], body: ctx["comment"]}' data-invalidates="GetPost"></section>
-</main>
-```
 
 ## 프런트 폴더
 
@@ -87,4 +103,4 @@ GOWORK=off go build ./... && GOWORK=off go vet ./... && GOWORK=off go test ./...
 
 ## 라이선스
 
-[LICENSE](LICENSE), [NOTICE](NOTICE).
+STML은 [MIT 라이선스](LICENSE)로 배포한다. Go 의존성의 저작권 고지와 라이선스 원문은 [NOTICE](NOTICE)에 수록했다.
