@@ -6,12 +6,14 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	policy "github.com/park-jun-woo/stml/yongol/stml/custom/pkg/stml"
 )
 
 // cycleAt reports the cycle through name, once per cycle: at its smallest
 // key, on that key's first writer.
 func cycleAt(s *scope, g map[string][]string, name string) []finding {
-	if !reach(g, name, map[string]bool{})[name] {
+	if !judge(policy.CheckingSTV050, map[string]any{"reachable": reach(g, name, map[string]bool{}), "name": name}) {
 		return nil
 	}
 	members := cycleMembers(g, name)

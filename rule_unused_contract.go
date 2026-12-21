@@ -6,6 +6,8 @@ import (
 	"maps"
 	"slices"
 
+	policy "github.com/park-jun-woo/stml/yongol/stml/custom/pkg/stml"
+
 	"github.com/park-jun-woo/stml/diagnostic"
 )
 
@@ -13,7 +15,7 @@ import (
 func ruleUnusedContract(f *facts) []finding {
 	var out []finding
 	for _, name := range slices.Sorted(maps.Keys(f.Site.Components)) {
-		if !f.Used[name] {
+		if judge(policy.CheckingSTL014, map[string]any{"name": name, "items": f.Used}) {
 			out = append(out, finding{diagnostic.Pos{File: f.Site.Components[name].File}, "component " + name + " is used by no data-component", "Use it on a page or layout, or remove the contract and its .tsx"})
 		}
 	}

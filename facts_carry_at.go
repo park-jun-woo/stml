@@ -6,9 +6,6 @@ package stml
 // rule. The whole key ctx["carry"] is ruleWritePath's and
 // ruleReservedRead's.
 func (f *facts) carryAt(u keyUse) []finding {
-	if u.Ref.Path[0] != KeyCarry || len(u.Ref.Path) != 2 {
-		return nil
-	}
 	if msg := f.carryProblem(u); msg != "" {
 		return []finding{{u.Ref.Pos, msg, `An action with data-redirect="<page>" writes ctx["carry"]["name"] in its data-out; the target page reads it`}}
 	}

@@ -26,6 +26,9 @@ func TestCheck(t *testing.T) {
 		{"scalar event to query", `<main><form data-component="s" data-out='{search: ctx["query"]["q"]}'></form><section data-fetch="Find" data-in='{q: ctx["query"]["q"]}' data-out='ctx["r"]'></section><section data-component="v" data-in='{v: ctx["r"]}'></section></main>` + "\n<!-- components/s.yaml -->\nevents:\n  search: {type: string}\n<!-- components/s.tsx -->\nx\n" + view, nil},
 		{"bare data-in of ref event", `<main><form data-component="r" data-out='{submit: ctx["e"]}'></form><section data-action="Save" data-in='ctx["e"]'></section></main>` + "\n<!-- components/r.yaml -->\nevents:\n  submit: {$ref: '#/components/schemas/Draft'}\n<!-- components/r.tsx -->\nx\n", nil},
 		{"bare data-in of scalar event", `<main><section data-component="b" data-out='{click: ctx["e"]}'></section><section data-action="Delete" data-in='ctx["e"]'></section></main>` + "\n<!-- components/b.yaml -->\nevents:\n  click: {type: string}\n<!-- components/b.tsx -->\nx\n", []string{CodeActionTrigger}},
+		{"query without field", `<main><form data-component="f" data-out='{submit: ctx["query"]}'></form></main>` + "\n" + form, []string{CodeWritePath}},
+		{"carry by action without redirect", `<main><form data-component="f" data-out='{submit: ctx["e"]}'></form><section data-action="Save" data-in='ctx["e"]' data-out='{x: ctx["carry"]["x"]}'></section></main>` + "\n" + form, []string{CodeCarry}},
+		{"unread event", `<main><form data-component="f" data-out='{submit: ctx["e"]}'></form></main>` + "\n" + form, []string{CodeEventKey}},
 		{"nav outside layout", `<main><nav data-component="v" data-nav></nav></main>` + "\n" + view, []string{CodeHost}},
 	}
 	for _, c := range cases {

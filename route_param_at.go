@@ -4,16 +4,22 @@ package stml
 
 import (
 	"fmt"
-	"slices"
+
+	policy "github.com/park-jun-woo/stml/yongol/stml/custom/pkg/stml"
 )
 
 // routeParamAt reports a page's route read naming no segment of its route.
 func routeParamAt(u keyUse) []finding {
-	if u.Write || u.Scope.Page == nil || u.Ref.Path[0] != KeyRoute || len(u.Ref.Path) != 2 {
+	if u.Scope.Page == nil || len(u.Ref.Path) != 2 {
 		return nil
 	}
 	p := u.Scope.Page
-	if slices.Contains(routeParams(p.Route), u.Ref.Path[1]) {
+	if !judge(policy.CheckingSTV028, map[string]any{
+		"key":      u.Ref.Path[0],
+		"write":    u.Write,
+		"field":    u.Ref.Path[1],
+		"segments": routeParams(p.Route),
+	}) {
 		return nil
 	}
 	return []finding{{u.Ref.Pos, fmt.Sprintf("%s: route %s of page %s has no segment :%s", refText(u.Ref), p.Route, p.Name, u.Ref.Path[1]), "Add the segment to data-route on the page root, or read another one"}}

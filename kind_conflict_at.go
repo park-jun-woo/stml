@@ -2,12 +2,16 @@
 //ff:what kindConflictAt — 요소 하나의 둘째 종류 표시부터 진단한다
 package stml
 
-import "fmt"
+import (
+	"fmt"
+
+	policy "github.com/park-jun-woo/stml/yongol/stml/custom/pkg/stml"
+)
 
 // kindConflictAt reports every kind marker of el after the first.
 func kindConflictAt(s *scope, el *Element) []finding {
 	markers := markerAttrs(el)
-	if len(markers) < 2 {
+	if !judge(policy.CheckingSTV056, map[string]any{"markers": len(markers)}) {
 		return nil
 	}
 	var out []finding

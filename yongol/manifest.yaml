@@ -1,0 +1,10 @@
+apiVersion: yongol/v1
+kind: Project
+metadata:
+  name: stml
+roles: []
+backend:
+  module: github.com/park-jun-woo/stml
+  tango: ko
+frontend:
+  enabled: false

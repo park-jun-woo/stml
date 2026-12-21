@@ -1,6 +1,6 @@
 # STML
 
-![버전](https://img.shields.io/badge/version-v1.0.1-blue) ![Go](https://img.shields.io/badge/Go-1.27.4-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![버전](https://img.shields.io/badge/version-v1.0.1-blue) ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **STML은 HTML에 화면의 데이터 흐름을 선언하고 검증하는 Go 라이브러리다.** 어떤 API에서 데이터를 읽고, 어느 컴포넌트에 전달하고, 사용자가 제출하면 무엇을 다시 조회할지 한 문서에 적는다.
 
@@ -8,7 +8,7 @@ STML(SSOT Template Markup Language)은 화면 명세를 읽어 검사하고 Reac
 
 ## 시작하기
 
-소스를 확인하려면 Go 1.27.4 이상에서 다음 명령을 실행한다.
+소스를 확인하려면 Go 1.27.5 이상에서 다음 명령을 실행한다.
 
 ```sh
 git clone https://github.com/park-jun-woo/stml.git
@@ -87,13 +87,29 @@ func Generate(in Input) (map[string][]byte, error) // 상대 경로 → 내용. 
 
 진단 코드는 `STP-NNN`(파싱, check), `STV-NNN`(단독 검사, check), `STL-NNN`(lint)이다. 옛 STML에서 뜻이 남은 코드는 번호를 그대로 쓰고, 뜻이 없어진 코드는 `codes.yaml`에 `retired: true`로 남아 번호를 다시 쓰지 않는다.
 
+## 단독 검사 규칙
+
+`Check`는 [한글 TANGO 사안](yongol/stml/services/stml)에서 생성한 코드를 실행한다. 활성 STV·STL 진단 하나에 문서 하나가 대응한다. Go는 HTML과 계약을 읽고 키의 쓰임과 경로, 참조 대상을 수집해 사안에 넘긴다. 판정 후 원본 위치와 진단 문구를 붙인다. 파싱 진단과 React 생성은 Go가 담당한다.
+
+용골 v1.0.1과 TANGO v1.0.1을 사용해 저장소 루트에서 규칙을 검증하고 재생성한다.
+
+```sh
+yongl tango check yongol
+tango gen yongol/stml/services/stml -t go -o yongol/stml/custom/pkg/stml
+GOWORK=off go test ./...
+```
+
+생성된 Go 파일도 함께 커밋한다. 라이브러리 사용자는 검사할 때 별도 실행 파일을 설치할 필요가 없다. STML을 사용하는 용골과 의존성 순환이 생기지 않도록 생성 코드는 `tangostd/expression`과 `toulmin`만 불러온다.
+
+용골 v1.0.1의 전체 `yongl check`와 `yongl gen`은 OpenAPI 또는 OpenCLI 앱과 작업 목록을 요구한다. STML은 Go 라이브러리이며 앱용 작업과 컨트롤러를 선언하지 않는다. 따라서 위 단독 검사와 생성 명령을 사용한다.
+
 ## 개발
 
 ```sh
 GOWORK=off go build ./... && GOWORK=off go vet ./... && GOWORK=off go test ./...
 ```
 
-- 모든 Go 파일은 filefunc 꼴이다(파일 하나에 func 하나 또는 type 하나, `//ff:func`·`//ff:type`·`//ff:what` 주석). 어휘는 [codebook.yaml](codebook.yaml).
+- 직접 작성하는 Go 파일은 filefunc 꼴이다(파일 하나에 func 하나 또는 type 하나, `//ff:func`·`//ff:type`·`//ff:what` 주석). 어휘는 [codebook.yaml](codebook.yaml).
 - `codes_gen.go`는 `diagnostic.GenerateCodes("stml", CodeInfos)`의 결과와 같아야 한다(시험이 확인한다).
 - `codes.yaml`의 예시(bad·good)와 `GRAMMAR.md`의 `ok` 코드 블록은 시험이 실제로 읽고 검사한다.
 

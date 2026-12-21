@@ -7,6 +7,8 @@ import (
 	"maps"
 	"slices"
 
+	policy "github.com/park-jun-woo/stml/yongol/stml/custom/pkg/stml"
+
 	"github.com/park-jun-woo/stml/diagnostic"
 )
 
@@ -14,7 +16,7 @@ import (
 func ruleNoTSX(f *facts) []finding {
 	var out []finding
 	for _, name := range slices.Sorted(maps.Keys(f.Site.Components)) {
-		if c := f.Site.Components[name]; c.TSX == "" {
+		if c := f.Site.Components[name]; judge(policy.CheckingSTV025, map[string]any{"tsx": c.TSX}) {
 			out = append(out, finding{diagnostic.Pos{File: c.File}, fmt.Sprintf("component %s has no implementation components/%s.tsx", name, name), fmt.Sprintf("Write components/%s.tsx exporting function %s", name, pascal(name))})
 		}
 	}

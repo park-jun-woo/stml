@@ -2,11 +2,15 @@
 //ff:what sharedKeyAt — 응답 키 하나의 둘째 쓰는 곳부터 진단한다
 package stml
 
-import "fmt"
+import (
+	"fmt"
+
+	policy "github.com/park-jun-woo/stml/yongol/stml/custom/pkg/stml"
+)
 
 // sharedKeyAt reports every writer of a response key after the first.
 func sharedKeyAt(s *scope, k *keyInfo) []finding {
-	if len(k.Writers) < 2 || !k.response() {
+	if !judge(policy.CheckingSTV047, map[string]any{"writers": len(k.Writers), "kinds": k.writerKinds()}) {
 		return nil
 	}
 	var out []finding
