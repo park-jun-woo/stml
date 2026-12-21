@@ -18,7 +18,7 @@ func TestRuleCodes(t *testing.T) {
 	}
 	files, err := filepath.Glob("yongol/stml/services/stml/*.md")
 	if err != nil || len(files) != len(want) {
-		t.Fatalf("TANGO documents = %d, want %d (%v)", len(files), len(want), err)
+		t.Fatalf("TANGDOWN documents = %d, want %d (%v)", len(files), len(want), err)
 	}
 	seen := map[string]bool{}
 	for _, r := range rules {

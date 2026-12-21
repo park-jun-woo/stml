@@ -1,5 +1,5 @@
 //ff:func feature=diagnostic type=test control=iteration dimension=1
-//ff:what CodeLevel — P·V는 check, L은 lint, tango 코드 TGP/TGV/TGL-NNN도 같은 꼴, 교차 코드 네 글자+V·L, 번호 없는 TGP·교차 P·C 등 형식이 틀리면 false
+//ff:what CodeLevel — P·V는 check, L은 lint, tangdown 코드 TGP/TGV/TGL-NNN도 같은 꼴, 교차 코드 네 글자+V·L, 번호 없는 TGP·교차 P·C 등 형식이 틀리면 false
 package diagnostic_test
 
 import (

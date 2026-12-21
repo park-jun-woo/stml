@@ -7,7 +7,7 @@ import "regexp"
 // lint, C CLI), a hyphen and a three-digit number, e.g. FTP-001, MFV-012,
 // CSL-001, YGC-001. C marks how the yongl command line was called, not a
 // problem in a specs file, and only YG takes it (YGC is the yongl command
-// line's own code). The TANGO engine's own codes (TGP-001, TGV-030,
+// line's own code). The TANGDOWN engine's own codes (TGP-001, TGV-030,
 // TGL-005 …) have the general shape. A cross code, a rule between two
 // SSOTs, is the two SSOTs' letters joined (four letters), the kind letter
 // V or L (cross checks do not parse), a hyphen and a three-digit number,

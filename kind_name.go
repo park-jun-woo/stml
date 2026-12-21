@@ -1,5 +1,5 @@
 //ff:func feature=stml type=util control=sequence
-//ff:what kindName — 요소 종류를 TANGO에 넘길 때 쓰는 표기
+//ff:what kindName — 요소 종류를 TANGDOWN에 넘길 때 쓰는 표기
 package stml
 
 func kindName(kind Kind) string {

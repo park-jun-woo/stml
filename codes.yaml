@@ -220,7 +220,7 @@
     good: |
       <main data-route="/posts/:PostID"><section data-fetch="GetPost" data-in='{id: ctx["route"]["PostID"]}'></section></main>
   fix: Write the block as the message says; see GRAMMAR.md, data-in and data-out.
-  basis: The block grammar is the TANGO input and output block grammar, so one reader serves both SSOTs.
+  basis: The block grammar is the TANGDOWN input and output block grammar, so one reader serves both SSOTs.
 - code: STP-013
   name: CodeBlockShape
   summary: block does not fit its element (bare reference where names are needed, non-reference data-out value, nesting too deep)

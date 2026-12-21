@@ -8,7 +8,7 @@ import (
 	"github.com/park-jun-woo/stml/diagnostic"
 )
 
-// valueNesting checks TANGO's nesting rule on a data-in value at depth
+// valueNesting checks TANGDOWN's nesting rule on a data-in value at depth
 // (the block is depth 1, an entry's value depth 2): any object or array at
 // depth 2, only an object that is an array element at depth 3, nothing
 // deeper.

@@ -93,7 +93,7 @@ STML은 화면 배선 SSOT다. HTML 뼈대 요소와 `data-*` 속성으로 페�
 
 ## 5. data-in과 data-out
 
-값은 **바깥 작은따옴표, 안 큰따옴표**로 쓴다: `data-in='{id: ctx["route"]["PostID"]}'`. 블록 문법은 TANGO의 입력·출력 블록(`with {…}`, `into {…}`)과 같고, 키워드만 `맥락` 대신 `ctx`다.
+값은 **바깥 작은따옴표, 안 큰따옴표**로 쓴다: `data-in='{id: ctx["route"]["PostID"]}'`. 블록 문법은 TANGDOWN의 입력·출력 블록(`with {…}`, `into {…}`)과 같고, 키워드만 `맥락` 대신 `ctx`다.
 
 ### in 블록
 

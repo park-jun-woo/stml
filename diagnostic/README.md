@@ -1,6 +1,6 @@
 # diagnostic
 
-> 이 폴더는 yongol `pkg/diagnostic`의 사본이다(stml 모듈 `github.com/park-jun-woo/stml/diagnostic`). yongol이 stml을 import하므로 stml은 yongol을 import할 수 없어 같은 꼴을 따로 둔다(tango `pkg/custom`과 같은 까닭). yongol은 필드별로 바꿔 담는다. 아래 내용은 yongol 원본의 설명이며, `yongl`·`cmd/yongl`·다른 SSOT 패키지 이야기는 원본 쪽 맥락이다. stml에서 이 패키지를 쓰는 곳은 뿌리 패키지 `stml`(`codes.yaml`, `codes_gen.go`, `ParseDir`·`Check` 진단)이다.
+> 이 폴더는 yongol `pkg/diagnostic`의 사본이다(stml 모듈 `github.com/park-jun-woo/stml/diagnostic`). yongol이 stml을 import하므로 stml은 yongol을 import할 수 없어 같은 꼴을 따로 둔다(tangdown `pkg/custom`과 같은 까닭). yongol은 필드별로 바꿔 담는다. 아래 내용은 yongol 원본의 설명이며, `yongl`·`cmd/yongl`·다른 SSOT 패키지 이야기는 원본 쪽 맥락이다. stml에서 이 패키지를 쓰는 곳은 뿌리 패키지 `stml`(`codes.yaml`, `codes_gen.go`, `ParseDir`·`Check` 진단)이다.
 
 ## 변경이력
 
@@ -34,8 +34,8 @@
 
 - 글자와 `Level`은 항상 일치한다. 규칙의 수준이 바뀌면 코드도 바뀐다.
 - 번호는 SSOT(교차 코드는 SSOT 짝)·글자마다 `001`부터 매긴다.
-- 두 글자: `FT` Features, `MF` Manifest, `HU` Hurl, `OA` OpenAPI, `PG` DDL, `MO` Models(sqlc 쿼리), `CS` Style, `ST` STML, `TS` 사용자 Go 코드(`specs/internal`, tangostd·커스텀 함수), `YG` yongol 자체, `TG` TANGO 엔진. `YG`의 `YGP`·`YGV`·`YGL`은 TANGO yongol 프로파일 규칙이고, `YGC`는 yongl 명령줄 자체(SSOT 아님)로 `cmd/yongl/codes.yaml`에 있다.
-- TANGO 엔진 진단은 tango가 낸 규칙별 코드(`TGP-020`, `TGV-030`, `TGL-005` 꼴)를 그대로 쓴다. 같은 꼴이라 예외가 없다. 이 코드들은 yongol `codes.yaml`에 없고 tango 저장소 `DIAGNOSTICS.ko.md`가 설명한다.
+- 두 글자: `FT` Features, `MF` Manifest, `HU` Hurl, `OA` OpenAPI, `PG` DDL, `MO` Models(sqlc 쿼리), `CS` Style, `ST` STML, `TS` 사용자 Go 코드(`specs/internal`, tangstd·커스텀 함수), `YG` yongol 자체, `TG` TANGDOWN 엔진. `YG`의 `YGP`·`YGV`·`YGL`은 TANGDOWN yongol 프로파일 규칙이고, `YGC`는 yongl 명령줄 자체(SSOT 아님)로 `cmd/yongl/codes.yaml`에 있다.
+- TANGDOWN 엔진 진단은 tangdown가 낸 규칙별 코드(`TGP-020`, `TGV-030`, `TGL-005` 꼴)를 그대로 쓴다. 같은 꼴이라 예외가 없다. 이 코드들은 yongol `codes.yaml`에 없고 tangdown 저장소 `DIAGNOSTICS.ko.md`가 설명한다.
 
 각 SSOT 패키지와 교차 패키지는 시험에서 자기 코드 전부를 `CheckCode`로 확인한다.
 

@@ -5,6 +5,6 @@ metadata:
 roles: []
 backend:
   module: github.com/park-jun-woo/stml
-  tango: ko
+  tangdown: ko
 frontend:
   enabled: false

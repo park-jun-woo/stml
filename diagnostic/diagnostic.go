@@ -13,7 +13,7 @@ package diagnostic
 // LevelLint never does.
 //
 // End is the exclusive end of the problem's source range (File unset) when
-// the producer knows it — tango's diagnostics and the TANGO profile rules —
+// the producer knows it — tangdown's diagnostics and the TANGDOWN profile rules —
 // and zero otherwise.
 //
 // Phase, Advice and OperationID keep their legacy meaning; packages that

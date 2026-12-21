@@ -31,7 +31,7 @@ GOWORK=off go test ./...
 
 - **그리지 않는다.** 페이지·레이아웃에는 뼈대 요소(`main section article aside header footer nav form div search dialog ul li`, 레이아웃의 `<slot data-outlet>`)와 컴포넌트 자리만 둔다. 글자·입력·목록·조건 표시는 사용자가 쓰는 React 컴포넌트(`components/<name>.tsx`)가 한다.
 - **요소는 셋이다.** `data-fetch="Op"`(GET 호출), `data-action="Op"`(비-GET 호출), `data-component="name"`(컴포넌트). 셋 다 `data-in`으로 받고 `data-out`으로 내보낸다.
-- **값은 `ctx`로만 흐른다.** `data-in='{id: ctx["route"]["PostID"]}'`, `data-out='ctx["post"]'`. 블록 문법은 TANGO 입력·출력 블록과 같다. 예약 키는 `route`, `query`, `current-claim`, `carry`, `env`, `session`이다.
+- **값은 `ctx`로만 흐른다.** `data-in='{id: ctx["route"]["PostID"]}'`, `data-out='ctx["post"]'`. 블록 문법은 TANGDOWN 입력·출력 블록과 같다. 예약 키는 `route`, `query`, `current-claim`, `carry`, `env`, `session`이다.
 - **컴포넌트는 계약을 갖는다.** `components/<name>.yaml`에 props·required·events를 JSON Schema 부분집합(OpenAPI `$ref` 포함)으로 적는다. 생성기가 이것으로 TypeScript 형을 만든다.
 - **action은 이벤트로 실행된다.** action은 컴포넌트가 쓴 이벤트 키를 정확히 하나 읽고, 그 이벤트가 action을 실행한다.
 
@@ -89,17 +89,17 @@ func Generate(in Input) (map[string][]byte, error) // 상대 경로 → 내용. 
 
 ## 단독 검사 규칙
 
-`Check`는 [한글 TANGO 사안](yongol/stml/services/stml)에서 생성한 코드를 실행한다. 활성 STV·STL 진단 하나에 문서 하나가 대응한다. Go는 HTML과 계약을 읽고 키의 쓰임과 경로, 참조 대상을 수집해 사안에 넘긴다. 판정 후 원본 위치와 진단 문구를 붙인다. 파싱 진단과 React 생성은 Go가 담당한다.
+`Check`는 [한글 TANGDOWN 사안](yongol/stml/services/stml)에서 생성한 코드를 실행한다. 활성 STV·STL 진단 하나에 문서 하나가 대응한다. Go는 HTML과 계약을 읽고 키의 쓰임과 경로, 참조 대상을 수집해 사안에 넘긴다. 판정 후 원본 위치와 진단 문구를 붙인다. 파싱 진단과 React 생성은 Go가 담당한다.
 
-용골 v1.0.1과 TANGO v1.0.1을 사용해 저장소 루트에서 규칙을 검증하고 재생성한다.
+용골 v1.0.1과 TANGDOWN v1.0.1을 사용해 저장소 루트에서 규칙을 검증하고 재생성한다.
 
 ```sh
-yongl tango check yongol
-tango gen yongol/stml/services/stml -t go -o yongol/stml/custom/pkg/stml
+yongl tangdown check yongol
+tangdown gen yongol/stml/services/stml -t go -o yongol/stml/custom/pkg/stml
 GOWORK=off go test ./...
 ```
 
-생성된 Go 파일도 함께 커밋한다. 라이브러리 사용자는 검사할 때 별도 실행 파일을 설치할 필요가 없다. STML을 사용하는 용골과 의존성 순환이 생기지 않도록 생성 코드는 `tangostd/expression`과 `toulmin`만 불러온다.
+생성된 Go 파일도 함께 커밋한다. 라이브러리 사용자는 검사할 때 별도 실행 파일을 설치할 필요가 없다. STML을 사용하는 용골과 의존성 순환이 생기지 않도록 생성 코드는 `tangstd/expression`과 `tangine`만 불러온다.
 
 용골 v1.0.1의 전체 `yongl check`와 `yongl gen`은 OpenAPI 또는 OpenCLI 앱과 작업 목록을 요구한다. STML은 Go 라이브러리이며 앱용 작업과 컨트롤러를 선언하지 않는다. 따라서 위 단독 검사와 생성 명령을 사용한다.
 

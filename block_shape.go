@@ -10,7 +10,7 @@ import (
 
 // blockShape checks a parsed block against the element that carries it:
 // a bare reference only where the kind takes one, data-out values are ctx
-// references, data-in values keep TANGO's nesting depth, no name twice and
+// references, data-in values keep TANGDOWN's nesting depth, no name twice and
 // (data-out) no path written twice or inside another.
 func blockShape(kind Kind, out bool, attr string, b *Block) []diagnostic.Diagnostic {
 	var diags []diagnostic.Diagnostic

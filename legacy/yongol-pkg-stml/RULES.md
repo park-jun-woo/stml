@@ -1,7 +1,7 @@
 # stml 규칙 목록 (설계 문서)
 
 이 문서가 STML 어휘·단독 규칙의 SSOT다. 구현(`vocabulary.go`·`tags.go`·`formats.go` 등의 표, `rules.go`의 규칙 표, 탐지 함수)은 이 문서를 따른다.
-교차 규칙(OpenAPI·features·TANGO·manifest·style·Hurl과 맞대는 것)은 "교차 규칙" 절에 목록만 있고 구현하지 않았다. 생성기는 범위 밖이다("생성기 할 일" 절).
+교차 규칙(OpenAPI·features·TANGDOWN·manifest·style·Hurl과 맞대는 것)은 "교차 규칙" 절에 목록만 있고 구현하지 않았다. 생성기는 범위 밖이다("생성기 할 일" 절).
 
 근거: 레거시 `manual-for-ai.md`(STML)·`rulebook.md`(TM-*)·`pkg/parser/stml`, 이 저장소의 `v0.7.56/`,
 보완 보고서 `~/2-areas/yongol/2026-12-04-stml-gap-analysis.md`(P1~P15, C1~C19, "정할 것" 1~10)와 부록 `stml/01~03`.
@@ -11,7 +11,7 @@
 STML은 화면 SSOT다. HTML5 의미 태그 + `data-*` 속성으로 화면 구조, 경로, 화면 ↔ op 바인딩, 폼, 행동, 결과·오류 처리를 선언한다.
 
 - **구현이 새지 않는다.** `div`·`style`·`id`·이벤트 처리기는 쓰지 않는다. 겉모습은 `style.css`(Tailwind v4 부분집합)가 정하고, STML은 `class`로 거기 선언된 **컴포넌트 클래스 이름**만 가리킨다.
-- **업무 판정은 서버가 한다.** "이 버튼을 보여도 되나"는 화면이 계산하지 않는다. TANGO가 계산해 응답 필드로 내려 주고 STML은 그 필드를 가리킨다(`data-allowed`, `<Op>.can_x` 조건).
+- **업무 판정은 서버가 한다.** "이 버튼을 보여도 되나"는 화면이 계산하지 않는다. TANGDOWN이 계산해 응답 필드로 내려 주고 STML은 그 필드를 가리킨다(`data-allowed`, `<Op>.can_x` 조건).
 - **표현 못 하는 것은 계약 있는 탈출구로.** 아일랜드(`data-component`)는 props·emit·uses를 STML에 적고 내용만 손 React로 격리한다. 화면 전체를 손으로 쓰는 프로젝트는 계약 전용 모드(`data-contract`)로 경계만 선언한다.
 - **조용히 버리지 않는다(I1).** 모르는·허용되지 않은 태그·속성·값은 모두 `file:line:col` 진단이다.
 
@@ -134,7 +134,7 @@ lifecycle := loading | error | empty | forbidden | notfound
 | `data-bind` | P | 필드 경로 | fetch 안, 표시 요소 | 레거시 |
 | `data-format` | P | 형식 | `data-bind`와 함께 | 보고서 P2 |
 | `data-state` | P | 조건식 | 아무 곳 | 레거시(문법 확장 P5·P10) |
-| `data-allowed` | P | 응답 필드(TANGO 판정) | action | 보고서 P5 (정할 것 1) |
+| `data-allowed` | P | 응답 필드(TANGDOWN 판정) | action | 보고서 P5 (정할 것 1) |
 | `data-default-sort` | P | `<key> asc\|desc` | fetch | 보고서 P1 |
 | `data-for` | P | 이 페이지 fetch op | `<search>` | 보고서 P1 |
 | `data-param` | P | 쿼리 이름 | `<search>` 안 input·select | 보고서 P1 |
@@ -215,7 +215,7 @@ React를 계속 손으로 쓰는 화면(nisabit 같은)도 경계 검사를 받�
 ## 수준·경로
 
 - **check**: 생성을 막는다. **lint**: 권고.
-- **모든 단독 규칙은 Go(단순)다.** 면제(STV-025의 계약 페이지, STL-009의 레이아웃 뿌리·아일랜드 자리, STV-019의 라디오)와 연쇄(STV-013은 대상이 없으면 STV-029 몫으로 건너뜀, STV-030은 대상 있는 것만, STV-025와 STL-005는 겹치지 않게 나눔, STL-010·011·012는 manifest 몫이 남는 경우 말하지 않음)는 모두 if 한 단계로 끝난다. 도달 가능성(STL-012)도 뿌리 모으기·간선 모으기·너비 우선 탐색으로 나뉘어 면제가 서로 얽히지 않는다(메뉴에서 숨긴 가지는 `menuItems`가 아예 내려가지 않는다). 면제끼리 부딪치거나 우선순위가 겹치는 규칙이 없어 toulmin 그래프를 쓰지 않았다. 그래프 후보는 교차 규칙의 X-TG·X-OA 오류 처리(아래)에 있다.
+- **모든 단독 규칙은 Go(단순)다.** 면제(STV-025의 계약 페이지, STL-009의 레이아웃 뿌리·아일랜드 자리, STV-019의 라디오)와 연쇄(STV-013은 대상이 없으면 STV-029 몫으로 건너뜀, STV-030은 대상 있는 것만, STV-025와 STL-005는 겹치지 않게 나눔, STL-010·011·012는 manifest 몫이 남는 경우 말하지 않음)는 모두 if 한 단계로 끝난다. 도달 가능성(STL-012)도 뿌리 모으기·간선 모으기·너비 우선 탐색으로 나뉘어 면제가 서로 얽히지 않는다(메뉴에서 숨긴 가지는 `menuItems`가 아예 내려가지 않는다). 면제끼리 부딪치거나 우선순위가 겹치는 규칙이 없어 tangine 그래프를 쓰지 않았다. 그래프 후보는 교차 규칙의 X-TG·X-OA 오류 처리(아래)에 있다.
 
 ## 단독 규칙 (STV-*, STL-*)
 
@@ -244,9 +244,9 @@ React를 계속 손으로 쓰는 화면(nisabit 같은)도 경계 검사를 받�
 
 ## 교차 규칙 (구현하지 않음)
 
-코드(안)는 `X-<상대 SSOT 접두사>-NN`이다(구현할 때 진단 코드 규격 `<두 글자><P|V|L>-<세 자리>`로 다시 매긴다). 접두사: STML `ST`, OpenAPI `OA-`, Features `FT-`, Manifest `MF-`, TANGO `TG-`, Style(`style.css`) `CS-`, Hurl `HU-`, Models(sqlc 쿼리, `specs/models/<featureId>/*.sql`) `MO-`, DDL `PG-`. 라벨 사전·아일랜드·계약 React는 SSOT 접두사가 없어 이름을 쓴다.
+코드(안)는 `X-<상대 SSOT 접두사>-NN`이다(구현할 때 진단 코드 규격 `<두 글자><P|V|L>-<세 자리>`로 다시 매긴다). 접두사: STML `ST`, OpenAPI `OA-`, Features `FT-`, Manifest `MF-`, TANGDOWN `TG-`, Style(`style.css`) `CS-`, Hurl `HU-`, Models(sqlc 쿼리, `specs/models/<featureId>/*.sql`) `MO-`, DDL `PG-`. 라벨 사전·아일랜드·계약 React는 SSOT 접두사가 없어 이름을 쓴다.
 
-경로 의견: G = Go(단순 대조), T = toulmin 그래프 후보(면제·우선순위·연쇄 억제가 얽힘).
+경로 의견: G = Go(단순 대조), T = tangine 그래프 후보(면제·우선순위·연쇄 억제가 얽힘).
 
 | 코드(안) | 대상 | 내용 | 레거시·보고서 | 경로 |
 |---|---|---|---|---|
@@ -269,7 +269,7 @@ React를 계속 손으로 쓰는 화면(nisabit 같은)도 경계 검사를 받�
 | X-MF-03 | manifest + 사이트맵 | 도달 가능성에서 사이트맵 `data-index`가 없을 때 manifest `frontend.index`를 뿌리로 쓰는 부분(나머지 BFS는 단독 STL-012) | TM-43 일부 | G(STL-012의 뿌리에 index 하나를 더한다) |
 | X-FT-01 | features | data-feature id가 features.yaml에, 페이지 op가 그 feature의 op, 프런트 있는 feature마다 화면이 있음 | P11, XMO-10~12 대체 (정할 것 9) | G |
 | X-FT-02 | features | 상태 비교 값이 features `states`에, action 전이가 허용 전이 | TM-15, 18, 23 | G |
-| X-TG-01 | TANGO | data-allowed·`<Op>.can_x` 필드를 TANGO가 계산해 응답에 싣는다(업무 판정이 화면에 복제되지 않음) | P5, C5 (정할 것 1) | T(판정 규칙의 예외 구조를 그대로 대조) |
+| X-TG-01 | TANGDOWN | data-allowed·`<Op>.can_x` 필드를 TANGDOWN이 계산해 응답에 싣는다(업무 판정이 화면에 복제되지 않음) | P5, C5 (정할 것 1) | T(판정 규칙의 예외 구조를 그대로 대조) |
 | X-CS-01 | style.css | class 토큰이 `@layer components`에 선언된 클래스 | 사용자 결정 | G |
 | X-LABEL-01 | 라벨·문구 사전 | `data-format="label"` 필드의 enum 값마다 라벨이 있음 | C10 (정할 것 2) | G |
 | X-ISLAND-01 | components/*.tsx | 아일랜드가 실제 부르는 op ⊆ data-uses, props·emit 타입 | C15 | G |

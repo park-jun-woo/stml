@@ -6,7 +6,7 @@ import "github.com/park-jun-woo/yongol/pkg/diagnostic"
 
 // Check runs every single-SSOT rule on site and returns the diagnostics in
 // position order. site must come from a parse without check-level
-// diagnostics. Cross checks against OpenAPI, features, manifest and TANGO
+// diagnostics. Cross checks against OpenAPI, features, manifest and TANGDOWN
 // are not here (RULES.md "교차 규칙").
 func Check(site *Site) []diagnostic.Diagnostic {
 	var diags []diagnostic.Diagnostic

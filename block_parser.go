@@ -4,7 +4,7 @@ package stml
 
 import "github.com/park-jun-woo/stml/diagnostic"
 
-// blockParser reads one data-in or data-out value. The grammar is TANGO's
+// blockParser reads one data-in or data-out value. The grammar is TANGDOWN's
 // input/output block grammar (with {...}, into {...}) with the keyword ctx.
 type blockParser struct {
 	src  string         // the value exactly as written
