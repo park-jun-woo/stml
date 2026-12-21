@@ -2,8 +2,8 @@
 /stml
 *.exe
 
-# Go
-go.sum
+# Legacy module
+/legacy/go.sum
 
 # IDE
 .idea/
