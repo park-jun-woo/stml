@@ -2,7 +2,7 @@
 
 ![버전](https://img.shields.io/badge/version-v1.0.1-blue) ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**STML은 HTML에 화면의 데이터 흐름을 선언하고 검증하는 Go 라이브러리다.** 어떤 API에서 데이터를 읽고, 어느 컴포넌트에 전달하고, 사용자가 제출하면 무엇을 다시 조회할지 한 문서에 적는다.
+**STML은 HTML에 화면의 데이터 흐름을 선언하고 검증하는 Go 라이브러리와 CLI다.** 어떤 API에서 데이터를 읽고, 어느 컴포넌트에 전달하고, 사용자가 제출하면 무엇을 다시 조회할지 한 문서에 적는다.
 
 STML(SSOT Template Markup Language)은 화면 명세를 읽어 검사하고 React 프로젝트를 메모리에 생성한다. [용골](https://github.com/park-jun-woo/yongol)은 이 결과를 OpenAPI, 스타일, 기능 명세와 교차 검증하고 파일로 저장한다.
 
@@ -35,7 +35,7 @@ GOWORK=off go test ./...
 - **컴포넌트는 계약을 갖는다.** `components/<name>.yaml`에 props·required·events를 JSON Schema 부분집합(OpenAPI `$ref` 포함)으로 적는다. 생성기가 이것으로 TypeScript 형을 만든다.
 - **action은 이벤트로 실행된다.** action은 컴포넌트가 쓴 이벤트 키를 정확히 하나 읽고, 그 이벤트가 action을 실행한다.
 
-문법 전체는 [GRAMMAR.md](GRAMMAR.md)(한국어)에, 진단 코드는 [codes.yaml](codes.yaml)에 있다.
+문법 전체는 [GRAMMAR.md](yongol/cli/custom/pkg/stml/GRAMMAR.md)(한국어)에, 진단 코드는 [codes.yaml](yongol/cli/custom/pkg/stml/codes.yaml)에 있다.
 
 ## 프런트 폴더
 
@@ -87,21 +87,41 @@ func Generate(in Input) (map[string][]byte, error) // 상대 경로 → 내용. 
 
 진단 코드는 `STP-NNN`(파싱, check), `STV-NNN`(단독 검사, check), `STL-NNN`(lint)이다. 옛 STML에서 뜻이 남은 코드는 번호를 그대로 쓰고, 뜻이 없어진 코드는 `codes.yaml`에 `retired: true`로 남아 번호를 다시 쓰지 않는다.
 
-## 단독 검사 규칙
+## CLI
 
-`Check`는 [한글 TANGDOWN 사안](yongol/stml/services/stml)에서 생성한 코드를 실행한다. 활성 STV·STL 진단 하나에 문서 하나가 대응한다. Go는 HTML과 계약을 읽고 키의 쓰임과 경로, 참조 대상을 수집해 사안에 넘긴다. 판정 후 원본 위치와 진단 문구를 붙인다. 파싱 진단과 React 생성은 Go가 담당한다.
-
-용골 v1.0.1과 TANGDOWN v1.0.1을 사용해 저장소 루트에서 규칙을 검증하고 재생성한다.
+명령 계약은 [OpenCLI](yongol/cli/api/opencli.yaml), 실행 순서와 중단 조건은 [한국어 업무](yongol/cli/services/app)에 있다. `go:embed` 리소스 복사를 지원하는 용골로 새 출력 경로에 생성한다.
 
 ```sh
-yongl tangdown check yongol
-tangdown gen yongol/stml/services/stml -t go -o yongol/stml/custom/pkg/stml
+yongl check yongol
+yongl gen yongol artifacts
+go build -C artifacts/backend -o ../../stml ./cmd/stml
+./stml --help
+./stml parse specs/frontend
+./stml validate specs/dummy-study
+./stml gen specs/dummy-study artifacts/dummy-study/frontend
+```
+
+| 명령 | 입력과 결과 |
+|---|---|
+| `parse [dir]` | 화면 폴더를 읽어 페이지 배열을 JSON으로 출력한다. 기본값은 `specs/frontend`다. |
+| `validate [dir]` | 프로젝트의 `frontend`를 읽고 단독 검사한다. 기본 프로젝트는 `specs/dummy-study`다. |
+| `gen [dir] [out]` | 같은 검사를 통과해야 React 파일을 쓴다. 기본 출력은 `artifacts/dummy-study/frontend`다. 같은 경로의 파일을 덮어쓴다. |
+
+경로 기본값은 옛 CLI와 같다. 입력 문법은 현행 STML을 사용한다. 예시는 직접 준비한 프로젝트 경로로 바꿔서 실행한다. 진단은 표준 오류에 쓰고 check 오류가 하나라도 있으면 실패한다. lint는 생성을 막지 않는다. 단독 생성은 API 호출이 없는 화면용이다. `data-fetch`·`data-action` 등 API 연동이나 인증·스타일 설정이 필요하면 용골 프로젝트에서 생성한다.
+
+## 단독 검사 규칙
+
+`Check`는 [한글 TANGDOWN 사안](yongol/cli/services/stml)에서 생성한 코드를 실행한다. 활성 STV·STL 진단 하나에 문서 하나가 대응한다. Go는 HTML과 계약을 읽고 키의 쓰임과 경로, 참조 대상을 수집해 사안에 넘긴다. 판정 후 원본 위치와 진단 문구를 붙인다. 파싱 진단과 React 생성은 Go가 담당한다.
+
+공개 Go 경로 `stml`, `stml/react`, `stml/diagnostic`은 [실제 구현](yongol/cli/custom/pkg)의 타입 별칭과 함수 진입점을 제공한다. 용골이 CLI를 먼저 만들지 않고도 STML을 불러올 수 있도록 생성된 사안도 라이브러리에 포함한다. 35개 사안을 수정할 때는 저장소 루트에서 Tangdown v1.0.1로 명세를 검사하고 내부 패키지를 재생성한다.
+
+```sh
+tangdown check md yongol/cli/services/stml
+tangdown gen yongol/cli/services/stml -t go -o yongol/cli/custom/pkg/policy
 GOWORK=off go test ./...
 ```
 
 생성된 Go 파일도 함께 커밋한다. 라이브러리 사용자는 검사할 때 별도 실행 파일을 설치할 필요가 없다. STML을 사용하는 용골과 의존성 순환이 생기지 않도록 생성 코드는 `tangstd/expression`과 `tangine`만 불러온다.
-
-용골 v1.0.1의 전체 `yongl check`와 `yongl gen`은 OpenAPI 또는 OpenCLI 앱과 작업 목록을 요구한다. STML은 Go 라이브러리이며 앱용 작업과 컨트롤러를 선언하지 않는다. 따라서 위 단독 검사와 생성 명령을 사용한다.
 
 ## 개발
 

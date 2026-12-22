@@ -1,0 +1,17 @@
+features:
+  - id: app
+    name: STML 화면
+    desc: 화면을 파싱하고 검사한 뒤 React 코드를 생성한다.
+    ops:
+      - op: Parse
+        path: stml parse
+        desc: "화면 폴더를 읽어 페이지 JSON 출력 (기본 specs/frontend)"
+        public: true
+      - op: Validate
+        path: stml validate
+        desc: "프로젝트의 frontend 검사 (기본 specs/dummy-study)"
+        public: true
+      - op: Gen
+        path: stml gen
+        desc: "검사 후 React 생성 (기본 specs/dummy-study → artifacts/dummy-study/frontend)"
+        public: true

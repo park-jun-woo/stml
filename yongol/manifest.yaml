@@ -2,9 +2,11 @@ apiVersion: yongol/v1
 kind: Project
 metadata:
   name: stml
+  version: "1.0.1"
 roles: []
 backend:
-  module: github.com/park-jun-woo/stml
+  module: github.com/park-jun-woo/stml/yongol/cli/custom
+  controller: opencli
   tangdown: ko
 frontend:
   enabled: false

@@ -1,0 +1,22 @@
+opencliVersion: 1.0.0-alpha.16
+info: {title: STML, version: "1.0.1", binary: stml}
+commands:
+  stml parse:
+    kind: action
+    summary: "화면 폴더를 읽어 페이지 JSON 출력 (기본 specs/frontend)"
+    x-tangdown: Parse
+    args:
+      - {name: dir, type: string}
+  stml validate:
+    kind: action
+    summary: "프로젝트의 frontend 검사 (기본 specs/dummy-study)"
+    x-tangdown: Validate
+    args:
+      - {name: dir, type: string}
+  stml gen:
+    kind: action
+    summary: "검사 후 React 생성 (기본 specs/dummy-study → artifacts/dummy-study/frontend)"
+    x-tangdown: Gen
+    args:
+      - {name: dir, type: string}
+      - {name: out, type: string}
