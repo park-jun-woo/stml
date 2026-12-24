@@ -54,7 +54,6 @@ GOWORK=off go test ./...
 | 패키지 | 내용 |
 |---|---|
 | `stml`(뿌리) | 모델(`Site`, `Page`, `Layout`, `Element`, `Block`, `Contract`, `Schema`, `Sitemap` …), 파서, 컴포넌트 계약, 단독 검사, 진단 코드(`codes.yaml`, `codes_gen.go`), `GRAMMAR.md` |
-| `diagnostic` | tangstd의 `github.com/tangine/tangstd/go/pkg/diagnostic`을 다시 내보낸다. 진단 형식(`Diagnostic`, `Pos`, `Level`, `Phase`, `CodeInfo`)과 codes.yaml 읽기·상수 생성은 모두 tangstd에 있다 |
 | `react` | React 생성기. Vite + React 19 + TypeScript 프로젝트(react-router, TanStack Query, openapi-fetch) |
 
 ## 공개 API
