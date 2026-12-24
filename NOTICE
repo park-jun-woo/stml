@@ -105,7 +105,7 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 
-github.com/tangine/tangstd/go@v0.0.0-20261221133041-d4e3961afee6 — LICENSE
+github.com/tangine/tangstd/go@v1.0.2 — LICENSE
 
 MIT License
 
@@ -129,7 +129,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-github.com/tangine/tangine/go@v1.0.0 — LICENSE
+github.com/tangine/tangine/go@v1.0.2 — LICENSE
 
 MIT License
 

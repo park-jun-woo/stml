@@ -1,6 +1,6 @@
 # STML
 
-![버전](https://img.shields.io/badge/version-v1.0.1-blue) ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![버전](https://img.shields.io/badge/version-v1.0.2-blue) ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **STML은 HTML에 화면의 데이터 흐름을 선언하고 검증하는 Go 라이브러리와 CLI다.** 어떤 API에서 데이터를 읽고, 어느 컴포넌트에 전달하고, 사용자가 제출하면 무엇을 다시 조회할지 한 문서에 적는다.
 
