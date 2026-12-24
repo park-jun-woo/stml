@@ -2,7 +2,7 @@
 //ff:what treeBuilder.report — parse 단계 진단 하나를 쌓는다
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // report appends one parse diagnostic.
 func (b *treeBuilder) report(p diagnostic.Pos, code, msg, advice string) {

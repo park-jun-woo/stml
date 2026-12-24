@@ -2,7 +2,7 @@
 //ff:what treeBuilder — 토큰을 받아 위치가 붙은 요소 트리를 만드는 상태(파일, 줄 시작, 열린 요소, 최상위 내용, 진단)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // treeBuilder turns tokenizer output into an element tree. HTML's implied
 // end tags and tree fix-ups are not applied: every non-void element must be

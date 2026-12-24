@@ -5,7 +5,7 @@ package stml
 import (
 	"os"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // readComponentsDir reads components/: every <name>.yaml is a contract and

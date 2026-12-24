@@ -5,7 +5,7 @@ package stml
 import (
 	"errors"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // parseBlock reads the value of a data-in or data-out attribute. The value

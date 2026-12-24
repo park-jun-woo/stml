@@ -5,7 +5,7 @@ package stml
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // blockShape checks a parsed block against the element that carries it:

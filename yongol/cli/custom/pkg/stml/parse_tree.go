@@ -5,7 +5,7 @@ package stml
 import (
 	"bytes"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 	"golang.org/x/net/html"
 )
 

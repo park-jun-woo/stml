@@ -5,7 +5,7 @@ package stml
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // valueNesting checks TANGDOWN's nesting rule on a data-in value at depth

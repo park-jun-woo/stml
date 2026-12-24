@@ -2,7 +2,7 @@
 //ff:what Element — 페이지·레이아웃의 요소 하나(태그, 종류, op·컴포넌트 이름, in·out 블록, 행동 속성, 자식)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // Element is one element of a page or layout. Kind says what it does; Name
 // is the op (fetch, action) or the component name (component).

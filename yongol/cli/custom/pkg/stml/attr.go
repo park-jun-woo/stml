@@ -2,7 +2,7 @@
 //ff:what Attr — 요소에 적힌 속성 하나(이름, 값, 값 없음 여부, 이름·값 위치, 바깥 따옴표)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // Attr is one attribute exactly as written on a start tag.
 type Attr struct {

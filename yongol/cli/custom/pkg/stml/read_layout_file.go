@@ -5,7 +5,7 @@ package stml
 import (
 	"os"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // readLayoutFile reads one layout file into site.Layouts.

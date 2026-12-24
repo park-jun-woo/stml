@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 func TestCodeInfos(t *testing.T) {

@@ -2,7 +2,7 @@
 //ff:what parseDiag — parse 단계 진단 하나(수준은 코드 글자에서)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // parseDiag builds a parse-phase diagnostic; the level follows the code's
 // kind letter.

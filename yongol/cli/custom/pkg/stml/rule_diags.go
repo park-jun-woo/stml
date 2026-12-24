@@ -2,7 +2,7 @@
 //ff:what ruleDiags — 규칙 하나를 돌려 찾은 것을 그 코드의 validate 진단으로
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // ruleDiags runs r and turns its findings into diagnostics of its code.
 func ruleDiags(r rule, f *facts) []diagnostic.Diagnostic {

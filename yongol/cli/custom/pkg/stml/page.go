@@ -2,7 +2,7 @@
 //ff:what Page — 페이지 파일 하나(이름, 뿌리 요소, 경로, 레이아웃·접근·역할·기능, 문서 순서 요소 목록)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // Page is one page file. Access, Layout and Roles are the effective values:
 // the page root's own attribute wins, otherwise the sitemap item, its

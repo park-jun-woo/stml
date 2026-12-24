@@ -2,7 +2,7 @@
 //ff:what fileReader — 페이지·레이아웃 파일 하나를 요소 모델로 읽는 상태(파일, 레이아웃 여부, 읽은 요소, 진단)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // fileReader reads the element tree of one page or layout file into
 // Elements.

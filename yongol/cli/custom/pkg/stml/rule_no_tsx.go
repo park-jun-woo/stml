@@ -9,7 +9,7 @@ import (
 
 	policy "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/policy"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // ruleNoTSX reports contracts without components/<name>.tsx.

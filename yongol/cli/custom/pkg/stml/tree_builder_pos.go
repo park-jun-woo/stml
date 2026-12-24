@@ -5,7 +5,7 @@ package stml
 import (
 	"sort"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // pos converts a byte offset of the source into a 1-based line and byte

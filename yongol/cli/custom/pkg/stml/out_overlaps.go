@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // outOverlaps reports a data-out path written twice or written inside

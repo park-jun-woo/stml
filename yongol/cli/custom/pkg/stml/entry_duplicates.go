@@ -5,7 +5,7 @@ package stml
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // entryDuplicates reports a name written twice among entries, and does the

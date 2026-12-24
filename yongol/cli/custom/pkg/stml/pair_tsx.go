@@ -7,7 +7,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // pairTSX sets Contract.TSX for every implementation with a contract and

@@ -3,7 +3,7 @@
 package stml
 
 import (
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 	"gopkg.in/yaml.v3"
 )
 

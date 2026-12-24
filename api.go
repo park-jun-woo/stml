@@ -2,7 +2,7 @@
 package stml
 
 import impl "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/stml"
-import "github.com/park-jun-woo/stml/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 type Attr = impl.Attr
 type Block = impl.Block

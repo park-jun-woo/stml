@@ -2,7 +2,7 @@
 //ff:what siteCodes — 프런트 폴더를 CLI처럼 읽어(ParseDir, check 진단 없으면 Check) 진단 코드 목록을 돌려준다
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // siteCodes parses dir as the CLI does, runs the checks when the parse
 // has no check-level diagnostic, and returns every code reported.

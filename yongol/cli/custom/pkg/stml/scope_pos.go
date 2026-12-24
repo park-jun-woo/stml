@@ -2,7 +2,7 @@
 //ff:what scope.pos — 범위 파일의 뿌리 요소 위치(뿌리가 없으면 파일)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // pos returns the position of the scope's root element.
 func (s *scope) pos() diagnostic.Pos {

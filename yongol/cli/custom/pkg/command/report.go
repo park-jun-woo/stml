@@ -4,8 +4,8 @@ package command
 
 import (
 	"fmt"
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
 	tm "github.com/tangine/tangine/go/pkg/tangine"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 	"os"
 )
 

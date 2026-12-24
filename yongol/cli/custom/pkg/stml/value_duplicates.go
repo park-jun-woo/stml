@@ -2,7 +2,7 @@
 //ff:what valueDuplicates — 중첩 객체·배열 값 안의 같은 이름을 찾는다
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // valueDuplicates runs entryDuplicates on the objects inside v.
 func valueDuplicates(v Value) []diagnostic.Diagnostic {

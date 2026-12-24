@@ -5,7 +5,7 @@ package stml
 import (
 	"fmt"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // root parses src and returns its single root element; nil when the file

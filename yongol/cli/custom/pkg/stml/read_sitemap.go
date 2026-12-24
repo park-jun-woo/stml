@@ -2,7 +2,7 @@
 //ff:what readSitemap — sitemap.html을 읽는다(맨 위는 <nav data-sitemap> 블록만)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // readSitemap reads sitemap.html: <nav data-sitemap> blocks at the top
 // level, each holding <ul> lists of <li> items.

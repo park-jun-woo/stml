@@ -2,7 +2,7 @@
 //ff:what Block — data-in·data-out 블록 하나(맨 ctx 참조 꼴 또는 이름: 값 목록)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // Block is one data-in or data-out value. It is either a bare ctx reference
 // (Whole != nil: data-out='ctx["post"]', or an action's data-in naming an

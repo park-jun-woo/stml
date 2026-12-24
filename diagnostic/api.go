@@ -1,7 +1,7 @@
 // Package diagnostic retains the public library import path.
 package diagnostic
 
-import impl "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import impl "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 func ByteCol(src []byte, line, col int) int                 { return impl.ByteCol(src, line, col) }
 func CheckCode(code string, level Level) error              { return impl.CheckCode(code, level) }

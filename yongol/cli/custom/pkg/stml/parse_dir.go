@@ -7,7 +7,7 @@ import (
 	"os"
 	"slices"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 // ParseDir reads one frontend directory (<specs>/frontend/ for one site,

@@ -2,7 +2,7 @@
 //ff:what contractReader — 계약 YAML 하나를 읽는 상태(파일, 원문, 진단)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // contractReader reads one contract from its YAML node tree.
 type contractReader struct {

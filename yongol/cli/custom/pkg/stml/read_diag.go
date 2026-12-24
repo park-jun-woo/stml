@@ -2,7 +2,7 @@
 //ff:what readDiag — 파일·폴더를 읽지 못한 진단(STP-001)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // readDiag reports that path could not be read.
 func readDiag(path string, err error) diagnostic.Diagnostic {

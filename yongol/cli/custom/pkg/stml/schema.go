@@ -2,7 +2,7 @@
 //ff:what Schema — 계약의 형 하나(JSON Schema 부분집합: type, $ref, properties, required, items, enum, nullable, format)
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // Schema is the JSON Schema subset a contract uses for prop and event types.
 type Schema struct {

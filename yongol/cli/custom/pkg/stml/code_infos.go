@@ -3,7 +3,7 @@ package stml
 import (
 	_ "embed"
 
-	"github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+	"github.com/tangine/tangstd/go/pkg/diagnostic"
 )
 
 //go:embed codes.yaml

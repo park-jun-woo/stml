@@ -2,7 +2,7 @@
 //ff:what htmlNode — 토큰에서 만든 위치 보존 HTML 요소 하나(태그, 위치, 속성, 내용). 파일 종류별 모델로 바꾸기 전 단계
 package stml
 
-import "github.com/park-jun-woo/stml/yongol/cli/custom/pkg/diagnostic"
+import "github.com/tangine/tangstd/go/pkg/diagnostic"
 
 // htmlNode is one element of a parsed STML file before it is read as a
 // page, layout or sitemap element. The tree keeps text runs so the
