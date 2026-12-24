@@ -54,7 +54,7 @@ GOWORK=off go test ./...
 | 패키지 | 내용 |
 |---|---|
 | `stml`(뿌리) | 모델(`Site`, `Page`, `Layout`, `Element`, `Block`, `Contract`, `Schema`, `Sitemap` …), 파서, 컴포넌트 계약, 단독 검사, 진단 코드(`codes.yaml`, `codes_gen.go`), `GRAMMAR.md` |
-| `diagnostic` | 진단 형식(`Diagnostic`, `Pos`, `Level`, `Phase`, `CodeInfo`)과 codes.yaml 읽기·상수 생성. yongol `pkg/diagnostic`의 사본(yongol이 stml을 import하므로 거꾸로 import할 수 없다) |
+| `diagnostic` | tangstd의 `github.com/tangine/tangstd/go/pkg/diagnostic`을 다시 내보낸다. 진단 형식(`Diagnostic`, `Pos`, `Level`, `Phase`, `CodeInfo`)과 codes.yaml 읽기·상수 생성은 모두 tangstd에 있다 |
 | `react` | React 생성기. Vite + React 19 + TypeScript 프로젝트(react-router, TanStack Query, openapi-fetch) |
 
 ## 공개 API
@@ -113,7 +113,7 @@ go build -C artifacts/backend -o ../../stml ./cmd/stml
 
 `Check`는 [한글 TANGDOWN 사안](yongol/cli/services/stml)에서 생성한 코드를 실행한다. 활성 STV·STL 진단 하나에 문서 하나가 대응한다. Go는 HTML과 계약을 읽고 키의 쓰임과 경로, 참조 대상을 수집해 사안에 넘긴다. 판정 후 원본 위치와 진단 문구를 붙인다. 파싱 진단과 React 생성은 Go가 담당한다.
 
-공개 Go 경로 `stml`, `stml/react`, `stml/diagnostic`은 [실제 구현](yongol/cli/custom/pkg)의 타입 별칭과 함수 진입점을 제공한다. 용골이 CLI를 먼저 만들지 않고도 STML을 불러올 수 있도록 생성된 사안도 라이브러리에 포함한다. 35개 사안을 수정할 때는 저장소 루트에서 Tangdown v1.0.1로 명세를 검사하고 내부 패키지를 재생성한다.
+공개 Go 경로 `stml`, `stml/react`는 [실제 구현](yongol/cli/custom/pkg)의 타입 별칭과 함수 진입점을 제공한다. 진단 타입은 `github.com/tangine/tangstd/go/pkg/diagnostic`의 것이다. 용골이 CLI를 먼저 만들지 않고도 STML을 불러올 수 있도록 생성된 사안도 라이브러리에 포함한다. 35개 사안을 수정할 때는 저장소 루트에서 Tangdown v1.0.1로 명세를 검사하고 내부 패키지를 재생성한다.
 
 ```sh
 tangdown check md yongol/cli/services/stml
