@@ -4,7 +4,7 @@ package stml
 
 import (
 	tangine "github.com/tangine/tangine/go/pkg/tangine"
-	expression "github.com/tangine/tangstd/go/expression"
+	expression "github.com/tangine/tangstd/go/pkg/expression"
 )
 
 func CheckingSTV050(ctx tangine.Context, backing tangine.Backing) (float64, any) {
