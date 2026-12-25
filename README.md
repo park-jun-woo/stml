@@ -1,6 +1,6 @@
 # STML
 
-![버전](https://img.shields.io/badge/version-v1.0.2-blue) ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![버전](https://img.shields.io/badge/version-v1.0.3-blue) ![Go](https://img.shields.io/badge/Go-1.27.5-00ADD8) [![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **STML은 HTML에 화면의 데이터 흐름을 선언하고 검증하는 Go 라이브러리와 CLI다.** 어떤 API에서 데이터를 읽고, 어느 컴포넌트에 전달하고, 사용자가 제출하면 무엇을 다시 조회할지 한 문서에 적는다.
 
@@ -36,6 +36,12 @@ GOWORK=off go test ./...
 - **action은 이벤트로 실행된다.** action은 컴포넌트가 쓴 이벤트 키를 정확히 하나 읽고, 그 이벤트가 action을 실행한다.
 
 문법 전체는 [GRAMMAR.md](yongol/cli/custom/pkg/stml/GRAMMAR.md)(한국어)에, 진단 코드는 [codes.yaml](yongol/cli/custom/pkg/stml/codes.yaml)에 있다.
+
+### URL 쿼리를 화면에 전달하기
+
+`GET /confirm?user_code=ABC` 화면에서 확인 코드가 필요하면 컴포넌트에 `data-in='{code: ctx["query"]["user_code"]}'`를 적는다. React의 `useSearchParams`로 읽은 값은 `code` 속성으로 전달된다. 생략한 값은 `undefined`, 명시한 빈 값은 빈 문자열이다.
+
+용골 v1.2.1의 전체 검사에서는 같은 앱의 GET 경로와 일치하는 페이지의 실제 읽기를 `OATGL-001`에 반영한다. 허용 쿼리의 이름·형식은 OpenAPI에서 관리한다. [STML 문법서](yongol/cli/custom/pkg/stml/GRAMMAR.md)에서 입력과 출력 바인딩을 확인할 수 있다.
 
 ## 프런트 폴더
 

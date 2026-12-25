@@ -2,7 +2,7 @@ apiVersion: yongol/v1
 kind: Project
 metadata:
   name: stml
-  version: "1.0.2"
+  version: "1.0.3"
 roles: []
 backend:
   module: github.com/park-jun-woo/stml/yongol/cli/custom

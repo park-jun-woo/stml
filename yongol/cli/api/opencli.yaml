@@ -1,5 +1,5 @@
 opencliVersion: 1.0.0-alpha.16
-info: {title: STML, version: "1.0.2", binary: stml}
+info: {title: STML, version: "1.0.3", binary: stml}
 commands:
   stml parse:
     kind: action
