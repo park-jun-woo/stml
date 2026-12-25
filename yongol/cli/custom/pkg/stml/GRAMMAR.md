@@ -161,6 +161,8 @@ STML은 화면 배선 SSOT다. HTML 뼈대 요소와 `data-*` 속성으로 페�
 | `session` | 못 읽는다 | action out만 `ctx["session"]["field"]`에. 인증 토큰 저장(필드 이름 대조는 yongol) |
 
 - 예약 키는 맨 키(`ctx["route"]`)로 읽거나 쓰지 않는다. 마디·필드 하나를 고른다(STV-045, STV-046).
+- 화면이 URL의 `?user_code=abc`를 표시한다면 컴포넌트에 `data-in='{code: ctx["query"]["user_code"]}'`를 적는다. `code`는 컴포넌트의 prop 이름이고 `user_code`는 URL에서 그대로 찾을 키다. React는 `searchParams.get("user_code")`로 읽는다. 생략하면 값이 `undefined`이고 `?user_code=`라면 빈 문자열이다. `data-out`으로 쿼리를 바꾸는 것은 읽기가 아니다.
+- 용골에서 HTTP 화면의 요청 계약은 OpenAPI의 해당 GET에 둔다. 허용 이름·타입·길이·필수 여부를 화면의 별도 쿼리 목록으로 반복하지 않는다. STML 단독 검사는 참조 문법을 검사하고 OpenAPI와의 대조는 용골이 맡는다.
 - 예약 키가 아닌 키는 같은 페이지(레이아웃) 안의 요소가 `data-out`으로 쓴다. 문서 순서는 상관없다(읽는 요소가 쓰는 요소보다 위에 있어도 된다).
   - **응답 키**: fetch·action이 쓴 키. 값과 상태(불러오는 중·오류)가 함께 들어 있다. 쓰는 요소는 하나다(STV-047). action 뒤에 fetch를 다시 읽으려면 그 키를 덮지 말고 `data-invalidates`에 fetch op를 적는다.
   - **이벤트 키**: 컴포넌트만 쓴 키. 사용자 행동이다. 쓰는 컴포넌트 하나, 읽는 action 하나다(STV-048). 생성 코드에서는 콜백이 되고 사라진다.
